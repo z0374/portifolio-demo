@@ -1,0 +1,339 @@
+<!Document HTML>
+<html data-contexto="foco">
+<head>
+	<meta charset="utf-8">
+
+      <style>
+      *{
+	box-sizing:border-box;font-family:Arial,sans-serif;margin:0;padding:0;border:none;align-items:center;justify-content:center;font-weight:bold;
+	overflow:hidden;
+}html{overflow-y:auto;}
+body{width:100vw;height:150vh;display:flex;background:#CAE6E2;align-items:end;}
+#app{width:90vw;height:auto;display:flex;flex-direction:column;justify-content:end;}
+h1{font-size:6vw;color:black;display:flex;}
+#hud{width:60%;display:flex;background:#C2DDDA;flex-direction:column;padding:0.9vw 0;border-radius:1.2vw;}
+h2{color:#0F3C36;}
+span{width:90%;margin:1vw 0;display:flex;justify-content:space-around;}
+#timer{min-height:15vw;display:flex;flex-direction:column;justify-content:space-evenly;}
+label, button,#sv{width:12vw;font-weight:bolder;font-size:100%;border-radius:0.9vw;padding:0.6vw;text-align:center;cursor:pointer;}
+button,#sv{background:#A5BBB8;}
+input[type='checkbox']{display:none;color:#879997;}input[type='checkbox']:checked + .msc{color:red;text-decoration:underline;}
+.lnk{height:6vh;background:#879997;color:#ffffff;}
+#b4{height:2.1vw;border:solid 0.03vw black;color:white;background-color:blue;}
+label:hover,button:hover,#sv:hover{opacity:0.6;}
+
+#tarefas{width:60%;display:flex;flex-direction:column;align-items:center;}
+#finalizadas,#add,#hud,textarea{border:solid 0.3vw #0F3C36;}
+#andamento{width:100%;border-bottom:solid 0.03vh #A5BBB8;padding:3vh 0;margin-bottom:1.2vh;display:flex;justify-content:space-around;}#andamento p{width:50%;color:red;font-weight:normal;text-decoration:underline;}
+
+#add{width:90%;background:none;color:#0F3C36;}
+
+#new{width:87%;background:#C2DDDA;display:flex;flex-direction:column;align-items:center;border-radius:0 0 1.2vh 1.2vh;}
+#new h3{color:red;margin-top:1.2vh;}
+#new textarea{font-size:1.2vw;border-radius:1.2vh;padding:1.2vh;margin:1.2vh 0;resize:none;}
+#new span{width:100%;}
+
+#pendentes{width:100%;padding:3vh;height:24vh;overflow:auto;}
+.complete,#pendentes li{width:100%;padding-left:3%;display:flex;justify-content:space-between;margin:1% 0;border-radius:0.9vw;cursor:pointer;}
+
+.check{border:solid 0.09vw white;}
+.descheck{border:solid 0.09vw black;}
+.complete{padding:0.6vw;border:solid 0.09vw #17E69E;background:#17E69E;justify-content:center;cursor:text;}
+
+#finalizadas{visibility:hidden;width:100%;height:30vh;margin-bottom:1.5vh;}
+#fnl:checked + #finalizadas{visibility:visible;}
+</style>
+</head>
+<body><main id="app">
+	<h2>TECNICA DE POMODORO</h2>
+	<section id="hud">
+		<span></span>
+		<div id="timer"><h1></h1></div>
+</section>
+	<section id="tarefas">
+		<div id="andamento"><h4>Em andamento</h4><p id='emAndamento'></p></div>
+		<ul id="pendentes"><h2>Lista de tarefas:</h2></ul>
+		
+		<button id="add">➕ ADICIONAR</button>
+		<form id='new' style='display:none;'>
+			<h3>Adicionando...</h3>
+			<textarea id='text' rows="6" cols="54"></textarea>
+			<span>
+				<button id='dl' style='color:red;' >🚮Deletar</button>
+				<button id='cl' style='color:yellow;' >❌Cancelar</button>
+				<button id='sv' style='color:green;' >💾Salvar</button>
+			</span>
+		</form>
+	<label for='fnl'>Finalizadas:</label><input type='checkbox' id='fnl'>
+		<ul id="finalizadas"></ul>
+</section>
+      <script>
+            const lnk = ['DESCANSO CURTO','FOCO','DESCANSO LONGO','▶️COMEÇAR','⏸️PAUSAR'];
+let fcbt;
+let ctbt;
+let lnbt;
+let mscC;
+let newbt;
+let textarea;
+let listaTarefas;
+let formNew;
+let andamento;
+let liTarefa;
+let finalizadas;
+
+const tarefas = JSON.parse(localStorage.getItem('tarefas')) || [];
+const concluida = JSON.parse(localStorage.getItem('concluida')) || [];
+
+let on=false;
+
+let beep = new Audio('https://archive.org/download/beep-02_202006/Vibrant_Game__Correct_Answer_Hit.mp3');
+let kudos= new Audio('https://archive.org/download/urusei-yatsura-ost/Urusei%20Yatsura%20-%20Complete%20Music%20Box%20%28FLAC%29/Disc%2005%20-%20Kouji%20Nishimura%20Collected%20Works/07%20-%20Bunny%20Girl%20Lum.mp3');
+let mozart001= new Audio('https://archive.org/download/lp_violin-concertos_wolfgang-amadeus-mozart-wolfgang-schneider/disc1/01.02.%20Concerto%20For%20Violin%20%26%20Orchestra%20No.%201%20B%20Flat%20Major%2C%20K%20207%3A%202nd%20Mov.%3A%20Adagio.mp3');
+
+let min;
+let seg;
+let cnt;
+let cmcbt;
+let psrbt;
+let modo;
+
+display();
+cmcbt.addEventListener('click', cmc);
+fcbt.addEventListener('click', fcd);
+ctbt.addEventListener('click', crt);
+lnbt.addEventListener('click', lng);
+newbt.addEventListener('click', add);
+
+function fcd(){
+	min = 60;seg=0;
+	crn();psr();
+	document.getElementById('L1').setAttribute('style','background-color:#4B5554;');
+	modo = 'foco';
+}
+function crt(){
+	min = 15;seg=0;
+	crn();psr();
+	document.getElementById('L0').setAttribute('style','background-color:#4B5554;');
+}
+function lng(){
+	min = 30;seg=0;
+	crn();psr();
+	document.getElementById('L2').setAttribute('style','background-color:#4B5554;');
+}
+function add(){
+	formNew.removeAttribute("style");
+	newbt.setAttribute('style','opacity:0.6;');	
+	formNew.addEventListener('submit',(evento) => {
+		evento.preventDefault();
+	document.getElementById('cl').onclick=()=>{cl();}
+	document.getElementById('sv').onclick=()=>{
+	if(textarea.value=='' ||textarea.value == null){return}
+	const tarefa ={
+		descricao: textarea.value
+	}
+	
+	tarefas.push(tarefa);
+	
+	const litarefa = criar(tarefa);
+	listaTarefas.append(litarefa);
+		atualizar();
+	cl();	}
+});
+	}
+
+function atualizar(){
+	
+	localStorage.setItem('tarefas',JSON.stringify(tarefas));
+}
+function atl(){
+	
+	localStorage.setItem('concluida',JSON.stringify(concluida));
+}
+function criar(tarefa){
+	const li = document.createElement('li');
+	const vrf = document.createElement('h2');
+	const prg=document.createElement('p');
+	
+	prg.textContent = tarefa.descricao;
+	li.classList.add('on');
+	li.classList.add('descheck');
+	
+
+	vrf.setAttribute('class','vrf');
+	vrf.textContent= "🟩";
+
+	const bt=document.createElement('button');
+	bt.textContent='✏️';
+
+	bt.onclick=()=>{
+		
+		const alterar = prompt('Novo nome');
+		if(alterar=='' ||alterar == null){return}
+		prg.textContent = alterar;
+		tarefa.descricao=alterar;
+	atualizar();
+}
+
+	li.append(vrf);	li.append(prg);	li.append(bt);
+	
+	li.onclick=()=>{
+		andamento.textContent = '🏃🏻‍♀️'+ tarefa.descricao + '🌞';
+		if(vrf.textContent!=="🟩"){
+			vrf.textContent= "🟩";
+			li.classList.remove('check');
+			li.classList.add('descheck');
+			liTarefa = null;
+			return;
+				}
+		document.querySelectorAll('.vrf').forEach(elemento=> {
+		elemento.textContent='🟩';});	
+		document.querySelectorAll('.on').forEach(elemento=> {
+		elemento.classList.remove('check');
+		elemento.classList.add('descheck');});		
+		
+		liTarefa = li;
+		vrf.textContent= "✅";
+		li.classList.remove('descheck');
+		li.classList.add('check');
+}
+	return li;
+}
+function cl(){console.log('certo');
+	textarea.value='';formNew.setAttribute('style','display:none;');
+}
+function display(){
+	
+ 	for(i = 0;i < lnk.length;i++){
+		if(i<3){fassa_se('B','span',`<button class="lnk" id=${'L'+i}><u>${lnk[i]}</u></button> `);}
+		else{fassa_se('B','div',`<input type="checkbox" id="msc"><label class='msc' for='msc'>MÚSICA</label><button id="${'b'+i}">${lnk[3]}</button>`);break}
+	}
+	cmcbt = document.getElementById('b3');
+	fcbt = document.getElementById('L1');
+	ctbt = document.getElementById('L0');
+	lnbt = document.getElementById('L2');
+	mscC = document.getElementById('msc');
+	newbt = document.getElementById('add');
+	formNew = document.getElementById('new');
+	textarea = document.getElementById('text');
+	listaTarefas = document.getElementById('pendentes');
+	andamento = document.getElementById('emAndamento');
+	finalizadas = document.getElementById('finalizadas');
+
+}
+let crn =() => {fassa_se('A','h1',`${resn(min)} : ${resn(seg)}`);lmst();}
+
+function cmc (){
+	kudos.pause();
+	beep.play();
+	
+	if(cnt){
+		psr();
+		return
+		}
+	if(cnt === null & seg === 0 & min === 0){
+	fcd();
+	return fassa_se('A','h1',`${resn(min)} : ${resn(seg)}`);
+		}
+	fassa_se('A','#b3',`${lnk[4]}`);
+	const ctg =() => {
+		if(min === 0 & seg === 0){
+			kudos.currentTime = 0;kudos.play();
+			psr();
+			if(modo==='foco'){
+				const evento = new CustomEvent('tarefaFinalizada');
+				document.dispatchEvent(evento);console.log('1')
+				}
+			fassa_se('A','#b3','⏹️RESETAR');
+			return;
+		}
+		if(seg == 0){min--;seg=60;}
+			seg --;fassa_se('A','h1',`${resn(min)} : ${resn(seg)}`);
+	}
+	
+	cnt = setInterval(ctg, 1000)
+	
+	
+}function psr(){fassa_se('A','#b3',`${lnk[3]}`); clearInterval(cnt);mscC.checked=false;mozart001.pause();on=0; cnt = null; return }
+
+function fassa_se(jabutim,doguim,gatim){
+	let dir = jabutim;
+	let elm = document.querySelector(doguim);
+		if(dir=== 'A'){return elm.innerHTML = gatim;}
+		if(dir=== 'B'){return elm.innerHTML += gatim;}
+ }
+function resn(doguim){
+	if(doguim < 10){doguim = '0' + doguim}
+	return doguim;
+}
+function resp(doguim){doguim = doguim.replace(/\s/g, ''); return doguim;}
+let lmst =() =>{
+	fcbt.setAttribute('style','')
+	ctbt.setAttribute('style','')
+	lnbt.setAttribute('style','')
+
+}
+		
+mozart001.loop=true;
+	cmcbt.addEventListener('click', function() {on=1;playM();});
+	mscC.addEventListener('change',function(){playM();});
+function playM(){if(mscC.checked && on===1){mozart001.currentTime = 0;mozart001.play();}else{mozart001.pause();}}
+
+	
+fcbt.click();
+tarefas.forEach(
+	tarefa =>{
+	const eltar=criar(tarefa);
+	listaTarefas.append(eltar);
+});
+concluida.forEach(
+	finalizada =>{
+	const eltar=criar(tarefa);
+	listaTarefas.append(eltar);
+});
+
+
+document.addEventListener('tarefaFinalizada',()=>{
+	if(liTarefa){
+		console.log(liTarefa);
+		
+		liTarefa.classList.remove('on');
+		liTarefa.classList.remove('check');
+		let txt = liTarefa.querySelector('p').textContent + hora();
+		liTarefa.remove();
+		
+		let cnc = document.createElement('p');
+		
+		const finalizada ={
+			descricao: txt
+			}
+		concluida.push(finalizada);console.log(concluida);
+
+		cnc.innerHTML = txt;
+		finalizadas.append(cnc);
+		cnc.classList.add('complete');
+		atl();
+		}
+})
+function finalizar(finalizada){
+	
+}
+function hora(){
+const now = new Date();
+
+const day = String(now.getDate()).padStart(2, '0');
+const month = String(now.getMonth() + 1).padStart(2, '0'); // Janeiro é 0, então adicionamos 1
+const year = now.getFullYear();
+const hours = String(now.getHours()).padStart(2, '0');
+const minutes = String(now.getMinutes()).padStart(2, '0');
+
+const data = `&nbsp;&nbsp;&nbsp;<h6>${day}/${month}/${year} - ${hours}:${minutes}</h6>`;
+
+return data;
+
+}
+</script>
+</main>
+
+
+</body>
+</html>
