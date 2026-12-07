@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IPTV — Colunas Verticais</title>
+  <title>IPTV — Streams, Player e Canais</title>
   <style>
     :root {
       --bg: #0b0e14;
@@ -37,57 +37,69 @@
       outline-offset: 2px;
     }
 
-    /* Colunas verticais lado a lado (rolagem horizontal para os lados) */
+    /* Cada coluna ocupa 100% da largura da tela */
     .columns-board {
       display: grid;
       grid-auto-flow: column;
-      grid-auto-columns: minmax(220px, 1fr);
-      gap: 12px;
+      grid-auto-columns: 100vw;
       height: 100vh;
-      padding: 12px;
+      width: 100vw;
       overflow-x: auto;
       overflow-y: hidden;
       scroll-snap-type: x mandatory;
+      scrollbar-width: none;
     }
 
-    /* Cada coluna vertical */
+    .columns-board::-webkit-scrollbar {
+      display: none;
+    }
+
     .v-column {
+      width: 100vw;
+      height: 100vh;
       background: var(--col-bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      height: 100%;
+      gap: 12px;
       overflow-y: auto;
       scroll-snap-align: start;
-      scrollbar-width: thin;
+      scroll-snap-stop: always;
     }
 
     .col-header {
       position: sticky;
       top: 0;
       background: var(--col-bg);
-      padding: 4px 2px 8px;
+      padding: 6px 2px 10px;
       border-bottom: 1px solid var(--border);
-      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.9rem;
       font-weight: 800;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.5px;
       text-transform: uppercase;
       color: var(--accent);
       z-index: 2;
     }
 
-    /* Itens verticais dentro de cada coluna */
+    .col-hint {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0;
+      color: var(--muted);
+    }
+
     .v-item {
       width: 100%;
       text-align: left;
       background: var(--card-bg);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
+      border-radius: var(--radius);
+      padding: 14px 16px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
@@ -106,26 +118,21 @@
     }
 
     .item-title {
-      font-size: 0.98rem;
+      font-size: 1.05rem;
       font-weight: 700;
     }
 
     .item-sub {
-      font-size: 0.8rem;
+      font-size: 0.85rem;
       color: var(--muted);
     }
 
-    /* Coluna do Player na vertical */
-    .player-col {
-      min-width: 300px;
-      justify-content: flex-start;
-    }
-
+    /* Coluna Player */
     .player-frame {
       width: 100%;
       aspect-ratio: 16 / 9;
       background: #000;
-      border-radius: 10px;
+      border-radius: var(--radius);
       overflow: hidden;
       border: 1px solid var(--border);
       display: flex;
@@ -135,26 +142,27 @@
 
     .player-placeholder {
       text-align: center;
-      padding: 16px;
+      padding: 20px;
       color: var(--muted);
-      font-size: 0.9rem;
+      font-size: 0.95rem;
+      line-height: 1.5;
     }
 
     .player-info {
       background: var(--card-bg);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
+      border-radius: var(--radius);
+      padding: 14px 16px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 6px;
     }
 
     .badge {
       align-self: flex-start;
-      font-size: 0.72rem;
+      font-size: 0.75rem;
       font-weight: 700;
-      padding: 3px 8px;
+      padding: 4px 10px;
       border-radius: 999px;
       background: rgba(56, 189, 248, 0.16);
       color: var(--accent);
@@ -163,34 +171,12 @@
 </head>
 <body>
   <div class="columns-board" id="board">
-    <!-- COLUNA 1: MENUS -->
-    <section class="v-column" aria-label="Menus">
-      <div class="col-header">Menus</div>
-      <button class="v-item active" data-menu="Ao Vivo">
-        <span class="item-title">Ao Vivo</span>
-        <span class="item-sub">Canais e transmissões</span>
-      </button>
-      <button class="v-item" data-menu="Filmes">
-        <span class="item-title">Filmes</span>
-        <span class="item-sub">Catálogo sob demanda</span>
-      </button>
-      <button class="v-item" data-menu="Séries">
-        <span class="item-title">Séries</span>
-        <span class="item-sub">Temporadas e episódios</span>
-      </button>
-      <button class="v-item" data-menu="Favoritos">
-        <span class="item-title">Favoritos</span>
-        <span class="item-sub">Salvos por você</span>
-      </button>
-      <button class="v-item" data-menu="Apps">
-        <span class="item-title">Apps</span>
-        <span class="item-sub">YouTube, Plex, Prime...</span>
-      </button>
-    </section>
-
-    <!-- COLUNA 2: STREAMS -->
-    <section class="v-column" aria-label="Streams">
-      <div class="col-header">Streams</div>
+    <!-- COLUNA 1: STREAMS (100% width) -->
+    <section class="v-column" id="col-streams" aria-label="Streams">
+      <div class="col-header">
+        <span>Streams</span>
+        <span class="col-hint">→ Player</span>
+      </div>
       <button class="v-item active" data-stream="Stream 1 • Principal (1080p)">
         <span class="item-title">Stream 1</span>
         <span class="item-sub">Principal • 1080p</span>
@@ -205,11 +191,14 @@
       </button>
     </section>
 
-    <!-- COLUNA 3: PLAYER -->
-    <section class="v-column player-col" aria-label="Player">
-      <div class="col-header">Player</div>
+    <!-- COLUNA 2: PLAYER (100% width — inicia visível) -->
+    <section class="v-column" id="col-player" aria-label="Player">
+      <div class="col-header">
+        <span>Player</span>
+        <span class="col-hint">← Streams | Canais →</span>
+      </div>
       <div class="player-frame">
-        <!-- Coloque aqui seu <video> ou embed de stream -->
+        <!-- Substitua pelo seu <video> ou player HLS/DASH -->
         <div class="player-placeholder" id="player-screen">
           <strong>Player Ativo</strong><br />
           <span id="player-status">Canal 40001 • Stream 1 • Principal (1080p)</span>
@@ -218,13 +207,16 @@
       <div class="player-info">
         <span class="badge">AO VIVO</span>
         <div class="item-title" id="now-playing-title">Canal 40001</div>
-        <div class="item-sub" id="now-playing-sub">Menu: Ao Vivo • Stream 1 • Principal (1080p)</div>
+        <div class="item-sub" id="now-playing-sub">Stream 1 • Principal (1080p)</div>
       </div>
     </section>
 
-    <!-- COLUNA 4: CANAIS -->
-    <section class="v-column" aria-label="Canais">
-      <div class="col-header">Canais</div>
+    <!-- COLUNA 3: CANAIS (100% width) -->
+    <section class="v-column" id="col-channels" aria-label="Canais">
+      <div class="col-header">
+        <span>Canais</span>
+        <span class="col-hint">← Player</span>
+      </div>
       <button class="v-item active" data-channel="Canal 40001">
         <span class="item-title">40001</span>
         <span class="item-sub">Transmissão principal</span>
@@ -249,8 +241,10 @@
   </div>
 
   <script>
+    const board = document.getElementById('board');
+    const playerCol = document.getElementById('col-player');
+
     const state = {
-      menu: 'Ao Vivo',
       stream: 'Stream 1 • Principal (1080p)',
       channel: 'Canal 40001'
     };
@@ -262,7 +256,7 @@
     function syncPlayer() {
       statusEl.textContent = `${state.channel} • ${state.stream}`;
       titleEl.textContent = state.channel;
-      subEl.textContent = `Menu: ${state.menu} • ${state.stream}`;
+      subEl.textContent = state.stream;
     }
 
     function bindColumnSelection(selector, key) {
@@ -277,29 +271,27 @@
       });
     }
 
-    bindColumnSelection('[data-menu]', 'menu');
     bindColumnSelection('[data-stream]', 'stream');
     bindColumnSelection('[data-channel]', 'channel');
 
-    // Setas esquerda/direita movem o foco entre colunas; cima/baixo rolam/movem na vertical
+    // Inicia com a coluna Player visível na tela
+    window.addEventListener('DOMContentLoaded', () => {
+      board.scrollLeft = playerCol.offsetLeft;
+    });
+
+    // Setas esquerda/direita alternam entre colunas de 100% da largura
     document.addEventListener('keydown', (e) => {
       if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
       const cols = [...document.querySelectorAll('.v-column')];
-      const activeColIndex = cols.findIndex((col) => col.contains(document.activeElement));
-      if (activeColIndex === -1) return;
+      const currentIndex = Math.round(board.scrollLeft / window.innerWidth);
+      const nextIndex = e.key === 'ArrowRight'
+        ? Math.min(cols.length - 1, currentIndex + 1)
+        : Math.max(0, currentIndex - 1);
 
-      const nextColIndex = e.key === 'ArrowRight'
-        ? Math.min(cols.length - 1, activeColIndex + 1)
-        : Math.max(0, activeColIndex - 1);
-
-      const targetCol = cols[nextColIndex];
-      targetCol.scrollIntoView({ behavior: 'smooth', inline: 'nearest' });
-
-      const firstFocusable = targetCol.querySelector('button, [tabindex="0"]');
-      if (firstFocusable) {
-        e.preventDefault();
-        firstFocusable.focus();
-      }
+      e.preventDefault();
+      cols[nextIndex].scrollIntoView({ behavior: 'smooth', inline: 'start' });
+      const firstBtn = cols[nextIndex].querySelector('button');
+      if (firstBtn) firstBtn.focus({ preventScroll: true });
     });
   </script>
 </body>
