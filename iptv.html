@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TV Stream — Layout 10-Foot UI</title>
+  <style>
+    :root {
+      --bg-main: #0c0f14;
+      --bg-sidebar: #131822;
+      --bg-card: #1b2230;
+      --bg-card-hover: #242e40;
+      --accent: #3b82f6;
+      --accent-glow: rgba(59, 130, 246, 0.45);
+      --text-primary: #f8fafc;
+      --text-muted: #94a3b8;
+      --live: #ef4444;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg-main);
+      color: var(--text-primary);
+      height: 100vh;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 240px 1fr;
+    }
+
+    /* Foco claro para controle remoto (D-pad) */
+    [tabindex]:focus,
+    button:focus,
+    input:focus {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+      box-shadow: 0 0 0 6px var(--accent-glow);
+    }
+
+    /* Menu lateral */
+    aside {
+      background: var(--bg-sidebar);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border-right: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .brand {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      padding: 8px 12px 20px;
+      color: #fff;
+    }
+
+    .brand span {
+      color: var(--accent);
+    }
+
+    .nav-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      padding: 14px 16px;
+      border-radius: 10px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-btn.active,
+    .nav-btn:hover {
+      background: rgba(59, 130, 246, 0.14);
+      color: var(--text-primary);
+    }
+
+    /* Área principal */
+    main {
+      padding: 24px 32px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Barra superior: busca e filtros */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      flex: 1;
+      min-width: 240px;
+      max-width: 420px;
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 12px 16px;
+      color: var(--text-primary);
+      font-size: 1rem;
+    }
+
+    .categories {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    /* Banner em destaque / player rápido */
+    .hero {
+      background: linear-gradient(110deg, #172033 0%, #111622 65%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .hero-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #fca5a5;
+      margin-bottom: 8px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--live);
+    }
+
+    .hero h1 {
+      font-size: 1.7rem;
+      margin-bottom: 6px;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      font-size: 1rem;
+      max-width: 560px;
+    }
+
+    .play-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 14px 26px;
+      border-radius: 12px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Grade de canais */
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.14s, background 0.14s;
+    }
+
+    .card:hover,
+    .card:focus {
+      background: var(--bg-card-hover);
+      transform: translateY(-3px);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .ch-num {
+      font-weight: 700;
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.07);
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .card-program {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .progress {
+      height: 5px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress > div {
+      height: 100%;
+      background: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <aside aria-label="Menu principal">
+    <div class="brand">TV<span>STREAM</span></div>
+    <button class="nav-btn active">Ao Vivo</button>
+    <button class="nav-btn">Filmes</button>
+    <button class="nav-btn">Séries</button>
+    <button class="nav-btn">Favoritos</button>
+    <button class="nav-btn">Configurações</button>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <input
+        type="search"
+        class="search-box"
+        placeholder="Buscar canal ou programa..."
+        aria-label="Buscar canal ou programa"
+      />
+      <div class="categories" role="group" aria-label="Categorias">
+        <button class="chip active">Todos</button>
+        <button class="chip">Esportes</button>
+        <button class="chip">Notícias</button>
+        <button class="chip">Infantil</button>
+        <button class="chip">Documentários</button>
+      </div>
+    </div>
+
+    <section class="hero" aria-label="Canal em destaque">
+      <div>
+        <div class="hero-tag"><span class="dot"></span> Ao Vivo • HD 1080p</div>
+        <h1>Canal 01 — Esportes ao Vivo</h1>
+        <p>Agora: Campeonato Nacional — Pré-jogo e análise tática • Próximo: Rodada ao vivo às 16:00</p>
+      </div>
+      <button class="play-btn">Assistir Agora</button>
+    </section>
+
+    <section aria-label="Lista de canais">
+      <h2 class="section-title">Canais em Exibição</h2>
+      <div class="grid">
+        <div class="card" tabindex="0">
+          <div class="card-top">
+            <span class="ch-num">CH 01</span>
+            <span>Esportes</span>
+          </div>
+          <div class="card-title">Esportes HD</div>
+          <div class="card-program">Pré-jogo e bastidores</div>
+          <div class="progress"><div style="width: 65%;"></div></div>
+        </div>
+
+        <div class="card" tabindex="0">
+          <div class="card-top">
+            <span class="ch-num">CH 02</span>
+            <span>Notícias</span>
+          </div>
+          <div class="card-title">Mundo News 24h</div>
+          <div class="card-program">Jornal do Meio-Dia</div>
+          <div class="progress"><div style="width: 40%;"></div></div>
+        </div>
+
+        <div class="card" tabindex="0">
+          <div class="card-top">
+            <span class="ch-num">CH 03</span>
+            <span>Documentários</span>
+          </div>
+          <div class="card-title">Planeta Terra</div>
+          <div class="card-program">Oceanos Profundos</div>
+          <div class="progress"><div style="width: 80%;"></div></div>
+        </div>
+
+        <div class="card" tabindex="0">
+          <div class="card-top">
+            <span class="ch-num">CH 04</span>
+            <span>Infantil</span>
+          </div>
+          <div class="card-title">Kids & Cia</div>
+          <div class="card-program">Aventuras no Espaço</div>
+          <div class="progress"><div style="width: 25%;"></div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
