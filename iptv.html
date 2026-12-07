@@ -3,18 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TV Stream — Layout 10-Foot UI</title>
+  <title>IPTV UI — Horizontal + Vertical</title>
   <style>
     :root {
-      --bg-main: #0c0f14;
-      --bg-sidebar: #131822;
-      --bg-card: #1b2230;
-      --bg-card-hover: #242e40;
-      --accent: #3b82f6;
-      --accent-glow: rgba(59, 130, 246, 0.45);
-      --text-primary: #f8fafc;
-      --text-muted: #94a3b8;
-      --live: #ef4444;
+      --bg: #0b0e14;
+      --surface: #141923;
+      --surface-2: #1c2432;
+      --accent: #38bdf8;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
       --radius: 14px;
     }
 
@@ -25,326 +22,380 @@
     }
 
     body {
+      background: var(--bg);
+      color: var(--text);
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg-main);
-      color: var(--text-primary);
-      height: 100vh;
-      overflow: hidden;
-      display: grid;
-      grid-template-columns: 240px 1fr;
+      min-height: 100vh;
     }
 
-    /* Foco claro para controle remoto (D-pad) */
+    /* Foco visível para setas / controle remoto */
     [tabindex]:focus,
-    button:focus,
-    input:focus {
+    button:focus {
       outline: 3px solid var(--accent);
-      outline-offset: 3px;
-      box-shadow: 0 0 0 6px var(--accent-glow);
+      outline-offset: 2px;
     }
 
-    /* Menu lateral */
-    aside {
-      background: var(--bg-sidebar);
-      padding: 24px 16px;
+    /* Container vertical principal */
+    .feed-vertical {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 14px 16px 36px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      border-right: 1px solid rgba(255, 255, 255, 0.06);
+      gap: 20px;
     }
 
-    .brand {
-      font-size: 1.4rem;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      padding: 8px 12px 20px;
-      color: #fff;
-    }
-
-    .brand span {
-      color: var(--accent);
-    }
-
-    .nav-btn {
-      width: 100%;
-      text-align: left;
-      background: transparent;
-      color: var(--text-muted);
-      border: none;
-      padding: 14px 16px;
-      border-radius: 10px;
-      font-size: 1.05rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s, color 0.15s;
-    }
-
-    .nav-btn.active,
-    .nav-btn:hover {
-      background: rgba(59, 130, 246, 0.14);
-      color: var(--text-primary);
-    }
-
-    /* Área principal */
-    main {
-      padding: 24px 32px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-    }
-
-    /* Barra superior: busca e filtros */
-    .topbar {
+    .section-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
+      margin-bottom: 10px;
     }
 
-    .search-box {
-      flex: 1;
-      min-width: 240px;
-      max-width: 420px;
-      background: var(--bg-card);
+    .section-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    /* Faixa horizontal (navegação para os lados) */
+    .h-rail {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+    }
+
+    .h-rail::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* 1. Player + Streams na horizontal */
+    .stream-card {
+      flex: 0 0 100%;
+      scroll-snap-align: start;
+      background: var(--surface);
+      border-radius: var(--radius);
+      overflow: hidden;
       border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 12px;
-      padding: 12px 16px;
-      color: var(--text-primary);
+    }
+
+    .player-box {
+      aspect-ratio: 16 / 9;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .player-box video,
+    .player-placeholder {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .player-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: radial-gradient(circle at center, #1e293b 0%, #090c10 75%);
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .stream-bar {
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .stream-name {
+      font-weight: 700;
       font-size: 1rem;
     }
 
-    .categories {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
+    .stream-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
     }
 
-    .chip {
-      background: var(--bg-card);
-      color: var(--text-muted);
+    /* 2. Opções / Apps / Streams alternativos (faixa horizontal compacta) */
+    .option-pill {
+      flex: 0 0 auto;
+      scroll-snap-align: start;
+      background: var(--surface);
+      color: var(--text);
       border: 1px solid rgba(255, 255, 255, 0.08);
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .chip.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
-
-    /* Banner em destaque / player rápido */
-    .hero {
-      background: linear-gradient(110deg, #172033 0%, #111622 65%);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: var(--radius);
-      padding: 24px 28px;
+      border-radius: 12px;
+      padding: 10px 14px;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 24px;
-    }
-
-    .hero-tag {
-      display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      color: #fca5a5;
-      margin-bottom: 8px;
-    }
-
-    .dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--live);
-    }
-
-    .hero h1 {
-      font-size: 1.7rem;
-      margin-bottom: 6px;
-    }
-
-    .hero p {
-      color: var(--text-muted);
-      font-size: 1rem;
-      max-width: 560px;
-    }
-
-    .play-btn {
-      background: var(--accent);
-      color: #fff;
-      border: none;
-      padding: 14px 26px;
-      border-radius: 12px;
-      font-size: 1.05rem;
-      font-weight: 700;
+      font-size: 0.92rem;
+      font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
     }
 
-    /* Grade de canais */
-    .section-title {
-      font-size: 1.2rem;
-      font-weight: 700;
-      margin-bottom: 14px;
+    .option-pill.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent);
+      color: var(--accent);
     }
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 18px;
-    }
-
-    .card {
-      background: var(--bg-card);
-      border: 1px solid rgba(255, 255, 255, 0.06);
+    /* 3. Canais (faixa horizontal de cards compactos) */
+    .channel-card {
+      flex: 0 0 136px;
+      scroll-snap-align: start;
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.07);
       border-radius: var(--radius);
-      padding: 16px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
+      gap: 6px;
       cursor: pointer;
-      transition: transform 0.14s, background 0.14s;
     }
 
-    .card:hover,
-    .card:focus {
-      background: var(--bg-card-hover);
-      transform: translateY(-3px);
+    .channel-card.active {
+      border-color: var(--accent);
+      background: var(--surface-2);
     }
 
-    .card-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.85rem;
-      color: var(--text-muted);
-    }
-
-    .ch-num {
+    .ch-code {
+      font-size: 0.78rem;
       font-weight: 700;
-      color: var(--text-primary);
-      background: rgba(255, 255, 255, 0.07);
-      padding: 4px 10px;
-      border-radius: 8px;
+      color: var(--accent);
     }
 
-    .card-title {
-      font-size: 1.15rem;
+    .ch-title {
+      font-size: 0.95rem;
       font-weight: 700;
     }
 
-    .card-program {
-      font-size: 0.92rem;
-      color: var(--text-muted);
+    .ch-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    .progress {
-      height: 5px;
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 999px;
-      overflow: hidden;
+    /* 4. Conteúdos verticais (rolagem para cima e para baixo) */
+    .v-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    .progress > div {
-      height: 100%;
-      background: var(--accent);
+    .content-row {
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .content-row:hover,
+    .content-row:focus {
+      background: var(--surface-2);
+    }
+
+    .content-main {
+      min-width: 0;
+    }
+
+    .content-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    .content-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      flex-shrink: 0;
     }
   </style>
 </head>
 <body>
-  <aside aria-label="Menu principal">
-    <div class="brand">TV<span>STREAM</span></div>
-    <button class="nav-btn active">Ao Vivo</button>
-    <button class="nav-btn">Filmes</button>
-    <button class="nav-btn">Séries</button>
-    <button class="nav-btn">Favoritos</button>
-    <button class="nav-btn">Configurações</button>
-  </aside>
-
-  <main>
-    <div class="topbar">
-      <input
-        type="search"
-        class="search-box"
-        placeholder="Buscar canal ou programa..."
-        aria-label="Buscar canal ou programa"
-      />
-      <div class="categories" role="group" aria-label="Categorias">
-        <button class="chip active">Todos</button>
-        <button class="chip">Esportes</button>
-        <button class="chip">Notícias</button>
-        <button class="chip">Infantil</button>
-        <button class="chip">Documentários</button>
+  <div class="feed-vertical">
+    <!-- PLAYER & STREAMS (deslize para os lados entre streams) -->
+    <section>
+      <div class="section-header">
+        <span class="section-title">Player & Streams</span>
+        <span class="stream-meta" id="current-stream-label">Stream 1 • Principal</span>
       </div>
-    </div>
-
-    <section class="hero" aria-label="Canal em destaque">
-      <div>
-        <div class="hero-tag"><span class="dot"></span> Ao Vivo • HD 1080p</div>
-        <h1>Canal 01 — Esportes ao Vivo</h1>
-        <p>Agora: Campeonato Nacional — Pré-jogo e análise tática • Próximo: Rodada ao vivo às 16:00</p>
-      </div>
-      <button class="play-btn">Assistir Agora</button>
-    </section>
-
-    <section aria-label="Lista de canais">
-      <h2 class="section-title">Canais em Exibição</h2>
-      <div class="grid">
-        <div class="card" tabindex="0">
-          <div class="card-top">
-            <span class="ch-num">CH 01</span>
-            <span>Esportes</span>
+      <div class="h-rail" id="streams-rail">
+        <div class="stream-card" tabindex="0" data-stream="Stream 1 • Principal">
+          <div class="player-box">
+            <!-- Substitua pelo seu <video> ou player HLS/DASH -->
+            <div class="player-placeholder">
+              <strong>Player Ativo — Stream 1</strong>
+              <span>Arraste para os lados para alternar streams</span>
+            </div>
           </div>
-          <div class="card-title">Esportes HD</div>
-          <div class="card-program">Pré-jogo e bastidores</div>
-          <div class="progress"><div style="width: 65%;"></div></div>
+          <div class="stream-bar">
+            <div>
+              <div class="stream-name">Canal 40001 • Ao Vivo</div>
+              <div class="stream-meta">Fonte Principal • 1080p</div>
+            </div>
+            <span class="badge">LIVE</span>
+          </div>
         </div>
 
-        <div class="card" tabindex="0">
-          <div class="card-top">
-            <span class="ch-num">CH 02</span>
-            <span>Notícias</span>
+        <div class="stream-card" tabindex="0" data-stream="Stream 2 • Backup">
+          <div class="player-box">
+            <div class="player-placeholder">
+              <strong>Player Ativo — Stream 2</strong>
+              <span>Fonte alternativa / backup</span>
+            </div>
           </div>
-          <div class="card-title">Mundo News 24h</div>
-          <div class="card-program">Jornal do Meio-Dia</div>
-          <div class="progress"><div style="width: 40%;"></div></div>
-        </div>
-
-        <div class="card" tabindex="0">
-          <div class="card-top">
-            <span class="ch-num">CH 03</span>
-            <span>Documentários</span>
+          <div class="stream-bar">
+            <div>
+              <div class="stream-name">Canal 40001 • Backup</div>
+              <div class="stream-meta">Fonte Secundária • 720p</div>
+            </div>
+            <span class="badge">BACKUP</span>
           </div>
-          <div class="card-title">Planeta Terra</div>
-          <div class="card-program">Oceanos Profundos</div>
-          <div class="progress"><div style="width: 80%;"></div></div>
-        </div>
-
-        <div class="card" tabindex="0">
-          <div class="card-top">
-            <span class="ch-num">CH 04</span>
-            <span>Infantil</span>
-          </div>
-          <div class="card-title">Kids & Cia</div>
-          <div class="card-program">Aventuras no Espaço</div>
-          <div class="progress"><div style="width: 25%;"></div></div>
         </div>
       </div>
     </section>
-  </main>
+
+    <!-- OPÇÕES / ATALHOS (navegação lateral) -->
+    <section>
+      <div class="section-header">
+        <span class="section-title">Opções & Atalhos</span>
+      </div>
+      <div class="h-rail" id="options-rail">
+        <button class="option-pill active">▶ Ao Vivo</button>
+        <button class="option-pill">🎬 Filmes</button>
+        <button class="option-pill">📺 Séries</button>
+        <button class="option-pill">⭐ Favoritos</button>
+        <button class="option-pill">YouTube</button>
+        <button class="option-pill">Plex</button>
+        <button class="option-pill">Crunchyroll</button>
+        <button class="option-pill">Prime Video</button>
+      </div>
+    </section>
+
+    <!-- CANAIS (navegação lateral) -->
+    <section>
+      <div class="section-header">
+        <span class="section-title">Canais</span>
+      </div>
+      <div class="h-rail" id="channels-rail">
+        <div class="channel-card active" tabindex="0">
+          <span class="ch-code">40001</span>
+          <span class="ch-title">Canal 40001</span>
+          <span class="ch-sub">Transmissão ao vivo</span>
+        </div>
+        <div class="channel-card" tabindex="0">
+          <span class="ch-code">90001</span>
+          <span class="ch-title">Canal 90001</span>
+          <span class="ch-sub">Programação contínua</span>
+        </div>
+        <div class="channel-card" tabindex="0">
+          <span class="ch-code">90002</span>
+          <span class="ch-title">Canal 90002</span>
+          <span class="ch-sub">Stream 24h</span>
+        </div>
+        <div class="channel-card" tabindex="0">
+          <span class="ch-code">90003</span>
+          <span class="ch-title">Canal 90003</span>
+          <span class="ch-sub">HD</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTEÚDOS (navegação para cima e para baixo) -->
+    <section>
+      <div class="section-header">
+        <span class="section-title">Conteúdos</span>
+      </div>
+      <div class="v-list">
+        <div class="content-row" tabindex="0">
+          <div class="content-main">
+            <div class="content-title">40001 — Destaque do Dia</div>
+            <div class="content-desc">Acesso rápido ao stream principal</div>
+          </div>
+          <span class="badge">HD</span>
+        </div>
+
+        <div class="content-row" tabindex="0">
+          <div class="content-main">
+            <div class="content-title">90001 — Sessão Contínua</div>
+            <div class="content-desc">Reprodução ininterrupta</div>
+          </div>
+          <span class="badge">24H</span>
+        </div>
+
+        <div class="content-row" tabindex="0">
+          <div class="content-main">
+            <div class="content-title">90002 — Especial / Replay</div>
+            <div class="content-desc">Conteúdo sob demanda e reprises</div>
+          </div>
+          <span class="badge">VOD</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // Seleção visual simples nas opções e canais
+    document.querySelectorAll('#options-rail .option-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#options-rail .option-pill').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+      });
+    });
+
+    document.querySelectorAll('#channels-rail .channel-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        document.querySelectorAll('#channels-rail .channel-card').forEach((c) => c.classList.remove('active'));
+        card.classList.add('active');
+      });
+    });
+
+    // Atualiza indicador ao rolar os streams na horizontal
+    const streamsRail = document.getElementById('streams-rail');
+    const streamLabel = document.getElementById('current-stream-label');
+    streamsRail.addEventListener('scroll', () => {
+      const cards = [...streamsRail.querySelectorAll('.stream-card')];
+      const closest = cards.reduce((prev, curr) => {
+        const prevDiff = Math.abs(prev.getBoundingClientRect().left - streamsRail.getBoundingClientRect().left);
+        const currDiff = Math.abs(curr.getBoundingClientRect().left - streamsRail.getBoundingClientRect().left);
+        return currDiff < prevDiff ? curr : prev;
+      });
+      if (closest?.dataset.stream) {
+        streamLabel.textContent = closest.dataset.stream;
+      }
+    });
+  </script>
 </body>
 </html>
