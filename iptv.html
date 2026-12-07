@@ -3,16 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IPTV UI — Horizontal + Vertical</title>
+  <title>IPTV — Colunas Verticais</title>
   <style>
     :root {
       --bg: #0b0e14;
-      --surface: #141923;
-      --surface-2: #1c2432;
+      --col-bg: #111620;
+      --card-bg: #192130;
+      --card-active: #233046;
       --accent: #38bdf8;
       --text: #f1f5f9;
       --muted: #94a3b8;
-      --radius: 14px;
+      --border: rgba(255, 255, 255, 0.08);
+      --radius: 12px;
     }
 
     * {
@@ -25,375 +27,278 @@
       background: var(--bg);
       color: var(--text);
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      min-height: 100vh;
+      height: 100vh;
+      overflow: hidden;
     }
 
-    /* Foco visível para setas / controle remoto */
     [tabindex]:focus,
     button:focus {
       outline: 3px solid var(--accent);
       outline-offset: 2px;
     }
 
-    /* Container vertical principal */
-    .feed-vertical {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 14px 16px 36px;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    .section-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-    }
-
-    .section-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      letter-spacing: 0.3px;
-      color: var(--muted);
-      text-transform: uppercase;
-    }
-
-    /* Faixa horizontal (navegação para os lados) */
-    .h-rail {
-      display: flex;
+    /* Colunas verticais lado a lado (rolagem horizontal para os lados) */
+    .columns-board {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(220px, 1fr);
       gap: 12px;
+      height: 100vh;
+      padding: 12px;
       overflow-x: auto;
+      overflow-y: hidden;
       scroll-snap-type: x mandatory;
-      padding-bottom: 6px;
-      scrollbar-width: none;
     }
 
-    .h-rail::-webkit-scrollbar {
-      display: none;
-    }
-
-    /* 1. Player + Streams na horizontal */
-    .stream-card {
-      flex: 0 0 100%;
-      scroll-snap-align: start;
-      background: var(--surface);
-      border-radius: var(--radius);
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-    }
-
-    .player-box {
-      aspect-ratio: 16 / 9;
-      background: #000;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-    }
-
-    .player-box video,
-    .player-placeholder {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .player-placeholder {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      background: radial-gradient(circle at center, #1e293b 0%, #090c10 75%);
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    .stream-bar {
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .stream-name {
-      font-weight: 700;
-      font-size: 1rem;
-    }
-
-    .stream-meta {
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-
-    /* 2. Opções / Apps / Streams alternativos (faixa horizontal compacta) */
-    .option-pill {
-      flex: 0 0 auto;
-      scroll-snap-align: start;
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 12px;
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.92rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .option-pill.active {
-      background: rgba(56, 189, 248, 0.16);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    /* 3. Canais (faixa horizontal de cards compactos) */
-    .channel-card {
-      flex: 0 0 136px;
-      scroll-snap-align: start;
-      background: var(--surface);
-      border: 1px solid rgba(255, 255, 255, 0.07);
+    /* Cada coluna vertical */
+    .v-column {
+      background: var(--col-bg);
+      border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      cursor: pointer;
+      gap: 10px;
+      height: 100%;
+      overflow-y: auto;
+      scroll-snap-align: start;
+      scrollbar-width: thin;
     }
 
-    .channel-card.active {
-      border-color: var(--accent);
-      background: var(--surface-2);
-    }
-
-    .ch-code {
-      font-size: 0.78rem;
-      font-weight: 700;
+    .col-header {
+      position: sticky;
+      top: 0;
+      background: var(--col-bg);
+      padding: 4px 2px 8px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
       color: var(--accent);
+      z-index: 2;
     }
 
-    .ch-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-    }
-
-    .ch-sub {
-      font-size: 0.78rem;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* 4. Conteúdos verticais (rolagem para cima e para baixo) */
-    .v-list {
+    /* Itens verticais dentro de cada coluna */
+    .v-item {
+      width: 100%;
+      text-align: left;
+      background: var(--card-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      cursor: pointer;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 4px;
+      transition: background 0.14s, border-color 0.14s;
     }
 
-    .content-row {
-      background: var(--surface);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 12px;
-      padding: 12px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      cursor: pointer;
+    .v-item:hover,
+    .v-item:focus {
+      background: var(--card-active);
     }
 
-    .content-row:hover,
-    .content-row:focus {
-      background: var(--surface-2);
+    .v-item.active {
+      background: var(--card-active);
+      border-color: var(--accent);
     }
 
-    .content-main {
-      min-width: 0;
-    }
-
-    .content-title {
+    .item-title {
       font-size: 0.98rem;
       font-weight: 700;
     }
 
-    .content-desc {
-      font-size: 0.82rem;
+    .item-sub {
+      font-size: 0.8rem;
       color: var(--muted);
-      white-space: nowrap;
+    }
+
+    /* Coluna do Player na vertical */
+    .player-col {
+      min-width: 300px;
+      justify-content: flex-start;
+    }
+
+    .player-frame {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 10px;
       overflow: hidden;
-      text-overflow: ellipsis;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .player-placeholder {
+      text-align: center;
+      padding: 16px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .player-info {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
 
     .badge {
-      font-size: 0.75rem;
+      align-self: flex-start;
+      font-size: 0.72rem;
       font-weight: 700;
-      padding: 4px 8px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--text);
-      flex-shrink: 0;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--accent);
     }
   </style>
 </head>
 <body>
-  <div class="feed-vertical">
-    <!-- PLAYER & STREAMS (deslize para os lados entre streams) -->
-    <section>
-      <div class="section-header">
-        <span class="section-title">Player & Streams</span>
-        <span class="stream-meta" id="current-stream-label">Stream 1 • Principal</span>
-      </div>
-      <div class="h-rail" id="streams-rail">
-        <div class="stream-card" tabindex="0" data-stream="Stream 1 • Principal">
-          <div class="player-box">
-            <!-- Substitua pelo seu <video> ou player HLS/DASH -->
-            <div class="player-placeholder">
-              <strong>Player Ativo — Stream 1</strong>
-              <span>Arraste para os lados para alternar streams</span>
-            </div>
-          </div>
-          <div class="stream-bar">
-            <div>
-              <div class="stream-name">Canal 40001 • Ao Vivo</div>
-              <div class="stream-meta">Fonte Principal • 1080p</div>
-            </div>
-            <span class="badge">LIVE</span>
-          </div>
-        </div>
+  <div class="columns-board" id="board">
+    <!-- COLUNA 1: MENUS -->
+    <section class="v-column" aria-label="Menus">
+      <div class="col-header">Menus</div>
+      <button class="v-item active" data-menu="Ao Vivo">
+        <span class="item-title">Ao Vivo</span>
+        <span class="item-sub">Canais e transmissões</span>
+      </button>
+      <button class="v-item" data-menu="Filmes">
+        <span class="item-title">Filmes</span>
+        <span class="item-sub">Catálogo sob demanda</span>
+      </button>
+      <button class="v-item" data-menu="Séries">
+        <span class="item-title">Séries</span>
+        <span class="item-sub">Temporadas e episódios</span>
+      </button>
+      <button class="v-item" data-menu="Favoritos">
+        <span class="item-title">Favoritos</span>
+        <span class="item-sub">Salvos por você</span>
+      </button>
+      <button class="v-item" data-menu="Apps">
+        <span class="item-title">Apps</span>
+        <span class="item-sub">YouTube, Plex, Prime...</span>
+      </button>
+    </section>
 
-        <div class="stream-card" tabindex="0" data-stream="Stream 2 • Backup">
-          <div class="player-box">
-            <div class="player-placeholder">
-              <strong>Player Ativo — Stream 2</strong>
-              <span>Fonte alternativa / backup</span>
-            </div>
-          </div>
-          <div class="stream-bar">
-            <div>
-              <div class="stream-name">Canal 40001 • Backup</div>
-              <div class="stream-meta">Fonte Secundária • 720p</div>
-            </div>
-            <span class="badge">BACKUP</span>
-          </div>
+    <!-- COLUNA 2: STREAMS -->
+    <section class="v-column" aria-label="Streams">
+      <div class="col-header">Streams</div>
+      <button class="v-item active" data-stream="Stream 1 • Principal (1080p)">
+        <span class="item-title">Stream 1</span>
+        <span class="item-sub">Principal • 1080p</span>
+      </button>
+      <button class="v-item" data-stream="Stream 2 • Backup (720p)">
+        <span class="item-title">Stream 2</span>
+        <span class="item-sub">Backup • 720p</span>
+      </button>
+      <button class="v-item" data-stream="Stream 3 • Baixo Consumo">
+        <span class="item-title">Stream 3</span>
+        <span class="item-sub">Alternativo • Estável</span>
+      </button>
+    </section>
+
+    <!-- COLUNA 3: PLAYER -->
+    <section class="v-column player-col" aria-label="Player">
+      <div class="col-header">Player</div>
+      <div class="player-frame">
+        <!-- Coloque aqui seu <video> ou embed de stream -->
+        <div class="player-placeholder" id="player-screen">
+          <strong>Player Ativo</strong><br />
+          <span id="player-status">Canal 40001 • Stream 1 • Principal (1080p)</span>
         </div>
+      </div>
+      <div class="player-info">
+        <span class="badge">AO VIVO</span>
+        <div class="item-title" id="now-playing-title">Canal 40001</div>
+        <div class="item-sub" id="now-playing-sub">Menu: Ao Vivo • Stream 1 • Principal (1080p)</div>
       </div>
     </section>
 
-    <!-- OPÇÕES / ATALHOS (navegação lateral) -->
-    <section>
-      <div class="section-header">
-        <span class="section-title">Opções & Atalhos</span>
-      </div>
-      <div class="h-rail" id="options-rail">
-        <button class="option-pill active">▶ Ao Vivo</button>
-        <button class="option-pill">🎬 Filmes</button>
-        <button class="option-pill">📺 Séries</button>
-        <button class="option-pill">⭐ Favoritos</button>
-        <button class="option-pill">YouTube</button>
-        <button class="option-pill">Plex</button>
-        <button class="option-pill">Crunchyroll</button>
-        <button class="option-pill">Prime Video</button>
-      </div>
-    </section>
-
-    <!-- CANAIS (navegação lateral) -->
-    <section>
-      <div class="section-header">
-        <span class="section-title">Canais</span>
-      </div>
-      <div class="h-rail" id="channels-rail">
-        <div class="channel-card active" tabindex="0">
-          <span class="ch-code">40001</span>
-          <span class="ch-title">Canal 40001</span>
-          <span class="ch-sub">Transmissão ao vivo</span>
-        </div>
-        <div class="channel-card" tabindex="0">
-          <span class="ch-code">90001</span>
-          <span class="ch-title">Canal 90001</span>
-          <span class="ch-sub">Programação contínua</span>
-        </div>
-        <div class="channel-card" tabindex="0">
-          <span class="ch-code">90002</span>
-          <span class="ch-title">Canal 90002</span>
-          <span class="ch-sub">Stream 24h</span>
-        </div>
-        <div class="channel-card" tabindex="0">
-          <span class="ch-code">90003</span>
-          <span class="ch-title">Canal 90003</span>
-          <span class="ch-sub">HD</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- CONTEÚDOS (navegação para cima e para baixo) -->
-    <section>
-      <div class="section-header">
-        <span class="section-title">Conteúdos</span>
-      </div>
-      <div class="v-list">
-        <div class="content-row" tabindex="0">
-          <div class="content-main">
-            <div class="content-title">40001 — Destaque do Dia</div>
-            <div class="content-desc">Acesso rápido ao stream principal</div>
-          </div>
-          <span class="badge">HD</span>
-        </div>
-
-        <div class="content-row" tabindex="0">
-          <div class="content-main">
-            <div class="content-title">90001 — Sessão Contínua</div>
-            <div class="content-desc">Reprodução ininterrupta</div>
-          </div>
-          <span class="badge">24H</span>
-        </div>
-
-        <div class="content-row" tabindex="0">
-          <div class="content-main">
-            <div class="content-title">90002 — Especial / Replay</div>
-            <div class="content-desc">Conteúdo sob demanda e reprises</div>
-          </div>
-          <span class="badge">VOD</span>
-        </div>
-      </div>
+    <!-- COLUNA 4: CANAIS -->
+    <section class="v-column" aria-label="Canais">
+      <div class="col-header">Canais</div>
+      <button class="v-item active" data-channel="Canal 40001">
+        <span class="item-title">40001</span>
+        <span class="item-sub">Transmissão principal</span>
+      </button>
+      <button class="v-item" data-channel="Canal 90001">
+        <span class="item-title">90001</span>
+        <span class="item-sub">Programação contínua</span>
+      </button>
+      <button class="v-item" data-channel="Canal 90002">
+        <span class="item-title">90002</span>
+        <span class="item-sub">Stream 24h</span>
+      </button>
+      <button class="v-item" data-channel="Canal 90003">
+        <span class="item-title">90003</span>
+        <span class="item-sub">Reprises / VOD</span>
+      </button>
+      <button class="v-item" data-channel="Canal 90004">
+        <span class="item-title">90004</span>
+        <span class="item-sub">Extra</span>
+      </button>
     </section>
   </div>
 
   <script>
-    // Seleção visual simples nas opções e canais
-    document.querySelectorAll('#options-rail .option-pill').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#options-rail .option-pill').forEach((b) => b.classList.remove('active'));
-        btn.classList.add('active');
-      });
-    });
+    const state = {
+      menu: 'Ao Vivo',
+      stream: 'Stream 1 • Principal (1080p)',
+      channel: 'Canal 40001'
+    };
 
-    document.querySelectorAll('#channels-rail .channel-card').forEach((card) => {
-      card.addEventListener('click', () => {
-        document.querySelectorAll('#channels-rail .channel-card').forEach((c) => c.classList.remove('active'));
-        card.classList.add('active');
-      });
-    });
+    const statusEl = document.getElementById('player-status');
+    const titleEl = document.getElementById('now-playing-title');
+    const subEl = document.getElementById('now-playing-sub');
 
-    // Atualiza indicador ao rolar os streams na horizontal
-    const streamsRail = document.getElementById('streams-rail');
-    const streamLabel = document.getElementById('current-stream-label');
-    streamsRail.addEventListener('scroll', () => {
-      const cards = [...streamsRail.querySelectorAll('.stream-card')];
-      const closest = cards.reduce((prev, curr) => {
-        const prevDiff = Math.abs(prev.getBoundingClientRect().left - streamsRail.getBoundingClientRect().left);
-        const currDiff = Math.abs(curr.getBoundingClientRect().left - streamsRail.getBoundingClientRect().left);
-        return currDiff < prevDiff ? curr : prev;
+    function syncPlayer() {
+      statusEl.textContent = `${state.channel} • ${state.stream}`;
+      titleEl.textContent = state.channel;
+      subEl.textContent = `Menu: ${state.menu} • ${state.stream}`;
+    }
+
+    function bindColumnSelection(selector, key) {
+      const items = [...document.querySelectorAll(selector)];
+      items.forEach((item) => {
+        item.addEventListener('click', () => {
+          items.forEach((el) => el.classList.remove('active'));
+          item.classList.add('active');
+          state[key] = item.dataset[key];
+          syncPlayer();
+        });
       });
-      if (closest?.dataset.stream) {
-        streamLabel.textContent = closest.dataset.stream;
+    }
+
+    bindColumnSelection('[data-menu]', 'menu');
+    bindColumnSelection('[data-stream]', 'stream');
+    bindColumnSelection('[data-channel]', 'channel');
+
+    // Setas esquerda/direita movem o foco entre colunas; cima/baixo rolam/movem na vertical
+    document.addEventListener('keydown', (e) => {
+      if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+      const cols = [...document.querySelectorAll('.v-column')];
+      const activeColIndex = cols.findIndex((col) => col.contains(document.activeElement));
+      if (activeColIndex === -1) return;
+
+      const nextColIndex = e.key === 'ArrowRight'
+        ? Math.min(cols.length - 1, activeColIndex + 1)
+        : Math.max(0, activeColIndex - 1);
+
+      const targetCol = cols[nextColIndex];
+      targetCol.scrollIntoView({ behavior: 'smooth', inline: 'nearest' });
+
+      const firstFocusable = targetCol.querySelector('button, [tabindex="0"]');
+      if (firstFocusable) {
+        e.preventDefault();
+        firstFocusable.focus();
       }
     });
   </script>
