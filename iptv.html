@@ -10,7 +10,6 @@
       --bg-card: rgba(18, 24, 36, 0.86);
       --border-subtle: rgba(255, 255, 255, 0.12);
       --accent: #38bdf8;
-      --accent-glow: rgba(56, 189, 248, 0.35);
       --live-red: #ef4444;
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
@@ -36,7 +35,6 @@
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    /* Trilho Vertical Direto na Tela (Cima - Baixo) */
     .vertical-track {
       width: 100vw;
       height: 300vh;
@@ -46,7 +44,6 @@
       will-change: transform;
     }
 
-    /* Cada Menu ocupa 100% da tela */
     .menu {
       width: 100vw;
       height: 100vh;
@@ -55,7 +52,6 @@
       flex-shrink: 0;
     }
 
-    /* Trilho Horizontal Direto na Tela (Esquerda - Direita) */
     .horizontal-track {
       height: 100vh;
       width: max-content;
@@ -64,7 +60,6 @@
       will-change: transform;
     }
 
-    /* Cada Item ocupa 100% da tela */
     .screen-item {
       width: 100vw;
       height: 100vh;
@@ -75,68 +70,6 @@
       padding: 48px 64px;
     }
 
-    /* Controles Laterais Horizontais */
-    .h-btn {
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
-      z-index: 20;
-      width: 46px;
-      height: 46px;
-      border-radius: 50%;
-      border: 1px solid var(--border-subtle);
-      background: rgba(15, 23, 42, 0.72);
-      color: var(--text-main);
-      font-size: 1.2rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-    }
-
-    .h-btn:hover {
-      background: var(--accent);
-      color: #041019;
-      border-color: var(--accent);
-    }
-
-    .h-btn.prev { left: 20px; }
-    .h-btn.next { right: 52px; }
-    .h-btn:disabled {
-      opacity: 0.2;
-      pointer-events: none;
-    }
-
-    /* Indicador Vertical Discreto na Direita */
-    .v-rail {
-      position: fixed;
-      right: 18px;
-      top: 50%;
-      transform: translateY(-50%);
-      z-index: 30;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .v-dot {
-      width: 9px;
-      height: 9px;
-      border: none;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.25);
-      cursor: pointer;
-      transition: height 0.25s ease, background 0.25s ease;
-    }
-
-    .v-dot.active {
-      height: 26px;
-      background: var(--accent);
-      box-shadow: 0 0 12px var(--accent-glow);
-    }
-
-    /* Menu 1: Streamers */
     #menu-streamers {
       background: radial-gradient(circle at 20% 20%, #1e1b4b 0%, #090b10 72%);
     }
@@ -206,15 +139,8 @@
       font-weight: 700;
       font-size: 0.92rem;
       cursor: pointer;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .action-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 22px var(--accent-glow);
-    }
-
-    /* Menu 2: Player (100% da tela) */
     #menu-player {
       width: 100vw;
       height: 100vh;
@@ -264,8 +190,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 14px;
-      text-align: center;
+      justify-content: center;
     }
 
     .player-center svg {
@@ -300,7 +225,6 @@
       color: var(--text-muted);
     }
 
-    /* Menu 3: Channels */
     #menu-channels {
       background: radial-gradient(circle at 80% 80%, #0f2942 0%, #090b10 72%);
     }
@@ -369,7 +293,6 @@
 </head>
 <body>
 
-  <!-- SVG Sheet Inline -->
   <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
     <defs>
       <radialGradient id="ch2-bgCircleGrad" cx="35%" cy="25%" r="75%">
@@ -474,21 +397,9 @@
     </defs>
   </svg>
 
-  <!-- Indicador Vertical Direito -->
-  <aside class="v-rail" aria-label="Menus">
-    <button class="v-dot" data-v="0" title="Streamers"></button>
-    <button class="v-dot active" data-v="1" title="Player"></button>
-    <button class="v-dot" data-v="2" title="Channels"></button>
-  </aside>
-
-  <!-- Trilho Vertical Principal (100vw x 300vh) -->
   <div class="vertical-track" id="verticalTrack">
 
-    <!-- MENU 0: STREAMERS (100vw x 100vh) -->
     <section class="menu" id="menu-streamers" data-v="0">
-      <button class="h-btn prev" data-dir="-1" aria-label="Anterior">←</button>
-      <button class="h-btn next" data-dir="1" aria-label="Próximo">→</button>
-
       <div class="horizontal-track" id="track-0">
         <article class="screen-item">
           <div class="streamer-panel">
@@ -537,7 +448,6 @@
       </div>
     </section>
 
-    <!-- MENU 1: PLAYER (100vw x 100vh direto na tela) -->
     <section class="menu" id="menu-player" data-v="1">
       <div class="player-frame">
         <div class="player-top">
@@ -552,7 +462,6 @@
           <svg viewBox="0 0 1240 1000" role="img" aria-label="Símbolo do Canal">
             <use id="playerSymbol" href="#channel_12"></use>
           </svg>
-          <span class="meta">↑ Streamers • ↓ Channels</span>
         </div>
 
         <div class="player-bottom">
@@ -565,11 +474,7 @@
       </div>
     </section>
 
-    <!-- MENU 2: CHANNELS (100vw x 100vh) -->
     <section class="menu" id="menu-channels" data-v="2">
-      <button class="h-btn prev" data-dir="-1" aria-label="Canal anterior">←</button>
-      <button class="h-btn next" data-dir="1" aria-label="Próximo canal">→</button>
-
       <div class="horizontal-track" id="track-2">
         <article class="screen-item">
           <div class="channel-panel">
@@ -647,29 +552,20 @@
 
   <script>
     const state = {
-      v: 1, // Inicia no Player (meio)
+      v: 1,
       h: [0, 0, 0]
     };
 
     const verticalTrack = document.getElementById("verticalTrack");
-    const vDots = document.querySelectorAll(".v-dot");
     const menus = document.querySelectorAll(".menu");
 
     function render() {
       verticalTrack.style.transform = `translate3d(0, -${state.v * 100}vh, 0)`;
-      vDots.forEach((dot, idx) => dot.classList.toggle("active", idx === state.v));
 
       menus.forEach((menu, vIdx) => {
         const track = menu.querySelector(".horizontal-track");
         if (!track) return;
-        const count = track.children.length;
-        const idxH = state.h[vIdx];
-        track.style.transform = `translate3d(-${idxH * 100}vw, 0, 0)`;
-
-        const prev = menu.querySelector(".h-btn.prev");
-        const next = menu.querySelector(".h-btn.next");
-        if (prev) prev.disabled = idxH === 0;
-        if (next) next.disabled = idxH >= count - 1;
+        track.style.transform = `translate3d(-${state.h[vIdx] * 100}vw, 0, 0)`;
       });
     }
 
@@ -692,18 +588,6 @@
       document.getElementById("playerSymbol").setAttribute("href", href);
       setVertical(1);
     };
-
-    vDots.forEach((dot) => {
-      dot.addEventListener("click", () => setVertical(Number(dot.dataset.v)));
-    });
-
-    menus.forEach((menu, vIdx) => {
-      menu.querySelectorAll(".h-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          setHorizontal(vIdx, state.h[vIdx] + Number(btn.dataset.dir));
-        });
-      });
-    });
 
     window.addEventListener("keydown", (e) => {
       if (e.key === "ArrowUp") { e.preventDefault(); setVertical(state.v - 1); }
