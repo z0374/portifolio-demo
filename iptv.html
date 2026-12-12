@@ -6,14 +6,14 @@
   <title>Nestreaming</title>
   <style>
     :root {
-      --bg-dark: #090b10;
-      --bg-card: rgba(18, 24, 36, 0.86);
-      --border-subtle: rgba(255, 255, 255, 0.12);
+      --bg-player: #05070a;
+      --bg-card: rgba(18, 24, 36, 0.9);
+      --border-subtle: rgba(255, 255, 255, 0.14);
       --accent: #38bdf8;
       --live-red: #ef4444;
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
-      --ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-float: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     *,
@@ -30,37 +30,133 @@
       width: 100vw;
       height: 100vh;
       overflow: hidden;
-      background: var(--bg-dark);
+      background: var(--bg-player);
       color: var(--text-main);
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    .vertical-track {
-      width: 100vw;
-      height: 300vh;
-      display: flex;
-      flex-direction: column;
-      transition: transform 0.55s var(--ease-snap);
-      will-change: transform;
-    }
-
-    .menu {
+    /* Player ocupa 100% da tela base */
+    .player-layer {
+      position: fixed;
+      inset: 0;
       width: 100vw;
       height: 100vh;
-      position: relative;
+      z-index: 1;
+      background: radial-gradient(circle at center, #111827 0%, #05070a 82%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 36px 56px;
+      transition: filter 0.35s var(--ease-float), transform 0.35s var(--ease-float);
+    }
+
+    .player-layer.dimmed {
+      filter: blur(6px) brightness(0.55);
+      transform: scale(0.985);
+    }
+
+    .player-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border-subtle);
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+    }
+
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--live-red);
+      box-shadow: 0 0 10px var(--live-red);
+    }
+
+    .player-center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .player-center svg {
+      width: 168px;
+      height: 136px;
+    }
+
+    .player-bottom {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .bar {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
       overflow: hidden;
-      flex-shrink: 0;
+    }
+
+    .bar-fill {
+      width: 72%;
+      height: 100%;
+      background: var(--accent);
+    }
+
+    .player-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    /* Menus Flutuantes Sobrepostos (100vw x 100vh cada) */
+    .floating-menu {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 10;
+      overflow: hidden;
+      pointer-events: none;
+      opacity: 0;
+      transition: transform 0.5s var(--ease-float), opacity 0.35s ease;
+    }
+
+    .floating-menu.top-drawer {
+      transform: translate3d(0, -100vh, 0);
+      background: linear-gradient(to bottom, rgba(15, 23, 42, 0.78), rgba(9, 11, 16, 0.45) 65%, transparent);
+    }
+
+    .floating-menu.bottom-drawer {
+      transform: translate3d(0, 100vh, 0);
+      background: linear-gradient(to top, rgba(15, 23, 42, 0.82), rgba(9, 11, 16, 0.45) 65%, transparent);
+    }
+
+    .floating-menu.open {
+      transform: translate3d(0, 0, 0);
+      opacity: 1;
+      pointer-events: auto;
     }
 
     .horizontal-track {
       height: 100vh;
       width: max-content;
       display: flex;
-      transition: transform 0.5s var(--ease-snap);
+      transition: transform 0.48s var(--ease-float);
       will-change: transform;
     }
 
-    .screen-item {
+    .floating-slide {
       width: 100vw;
       height: 100vh;
       flex-shrink: 0;
@@ -70,13 +166,10 @@
       padding: 48px 64px;
     }
 
-    #menu-streamers {
-      background: radial-gradient(circle at 20% 20%, #1e1b4b 0%, #090b10 72%);
-    }
-
     .streamer-panel {
       width: min(880px, 90vw);
       background: var(--bg-card);
+      backdrop-filter: blur(14px);
       border: 1px solid var(--border-subtle);
       border-radius: 26px;
       padding: 38px;
@@ -84,7 +177,7 @@
       grid-template-columns: 210px 1fr;
       gap: 34px;
       align-items: center;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
     }
 
     .avatar {
@@ -141,104 +234,17 @@
       cursor: pointer;
     }
 
-    #menu-player {
-      width: 100vw;
-      height: 100vh;
-      background: radial-gradient(circle at center, #111827 0%, #05070a 80%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .player-frame {
-      width: 100vw;
-      height: 100vh;
-      padding: 36px 56px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      position: relative;
-    }
-
-    .player-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(15, 23, 42, 0.78);
-      border: 1px solid var(--border-subtle);
-      padding: 8px 14px;
-      border-radius: 10px;
-      font-size: 0.88rem;
-    }
-
-    .live-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--live-red);
-      box-shadow: 0 0 10px var(--live-red);
-    }
-
-    .player-center {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .player-center svg {
-      width: 160px;
-      height: 130px;
-    }
-
-    .player-bottom {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .bar {
-      width: 100%;
-      height: 5px;
-      background: rgba(255, 255, 255, 0.18);
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .bar-fill {
-      width: 72%;
-      height: 100%;
-      background: var(--accent);
-    }
-
-    .player-meta {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.84rem;
-      color: var(--text-muted);
-    }
-
-    #menu-channels {
-      background: radial-gradient(circle at 80% 80%, #0f2942 0%, #090b10 72%);
-    }
-
     .channel-panel {
       width: min(860px, 90vw);
       background: var(--bg-card);
+      backdrop-filter: blur(14px);
       border: 1px solid var(--border-subtle);
       border-radius: 26px;
       padding: 40px;
       display: flex;
       align-items: center;
       gap: 40px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
     }
 
     .channel-badge {
@@ -268,8 +274,8 @@
     }
 
     @media (max-width: 768px) {
-      .screen-item { padding: 24px; }
-      .player-frame { padding: 24px; }
+      .player-layer { padding: 24px; }
+      .floating-slide { padding: 24px; }
       .streamer-panel,
       .channel-panel {
         grid-template-columns: 1fr;
@@ -397,203 +403,215 @@
     </defs>
   </svg>
 
-  <div class="vertical-track" id="verticalTrack">
-
-    <section class="menu" id="menu-streamers" data-v="0">
-      <div class="horizontal-track" id="track-0">
-        <article class="screen-item">
-          <div class="streamer-panel">
-            <div class="avatar" style="background: linear-gradient(135deg, #6366f1, #ec4899);">
-              <span class="live-tag">AO VIVO</span>
-              <span>AL</span>
-            </div>
-            <div>
-              <div class="meta">14.2K assistindo • Tecnologia & Dev</div>
-              <h2 class="title">Alanzoka_Dev</h2>
-              <p class="desc">Transmissão ao vivo com testes de player e baixa latência.</p>
-              <button class="action-btn" onclick="openInPlayer('Alanzoka_Dev', '#channel_2')">Assistir</button>
-            </div>
-          </div>
-        </article>
-
-        <article class="screen-item">
-          <div class="streamer-panel">
-            <div class="avatar" style="background: linear-gradient(135deg, #10b981, #0ea5e9);">
-              <span class="live-tag">AO VIVO</span>
-              <span>GA</span>
-            </div>
-            <div>
-              <div class="meta">38.9K assistindo • eSports Arena</div>
-              <h2 class="title">Gaules_Arena</h2>
-              <p class="desc">Cobertura ao vivo de campeonatos e partidas especiais.</p>
-              <button class="action-btn" onclick="openInPlayer('Gaules_Arena', '#channel_11')">Assistir</button>
-            </div>
-          </div>
-        </article>
-
-        <article class="screen-item">
-          <div class="streamer-panel">
-            <div class="avatar" style="background: linear-gradient(135deg, #f59e0b, #ef4444);">
-              <span class="live-tag">AO VIVO</span>
-              <span>CA</span>
-            </div>
-            <div>
-              <div class="meta">22.5K assistindo • Variedades</div>
-              <h2 class="title">Casimiro_TV</h2>
-              <p class="desc">Replays, react e transmissões especiais em tempo real.</p>
-              <button class="action-btn" onclick="openInPlayer('Casimiro_TV', '#channel_9')">Assistir</button>
-            </div>
-          </div>
-        </article>
+  <!-- Player Fixo em 100vw x 100vh -->
+  <main class="player-layer" id="playerLayer">
+    <div class="player-top">
+      <div class="chip">
+        <span class="live-dot"></span>
+        <strong id="playerTitle">TV Cultura</strong>
       </div>
-    </section>
+      <div class="chip">1080p60 • HLS</div>
+    </div>
 
-    <section class="menu" id="menu-player" data-v="1">
-      <div class="player-frame">
-        <div class="player-top">
-          <div class="chip">
-            <span class="live-dot"></span>
-            <strong id="playerTitle">TV Cultura</strong>
+    <div class="player-center">
+      <svg viewBox="0 0 1240 1000" role="img" aria-label="Símbolo do Canal">
+        <use id="playerSymbol" href="#channel_12"></use>
+      </svg>
+    </div>
+
+    <div class="player-bottom">
+      <div class="bar"><div class="bar-fill"></div></div>
+      <div class="player-meta">
+        <span>Ao vivo</span>
+        <span>Áudio PT-BR</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- Menu Flutuante Superior: Streamers (100vw x 100vh) -->
+  <section class="floating-menu top-drawer" id="drawer-streamers" data-drawer="top">
+    <div class="horizontal-track" id="track-top">
+      <article class="floating-slide">
+        <div class="streamer-panel">
+          <div class="avatar" style="background: linear-gradient(135deg, #6366f1, #ec4899);">
+            <span class="live-tag">AO VIVO</span>
+            <span>AL</span>
           </div>
-          <div class="chip">1080p60 • HLS</div>
-        </div>
-
-        <div class="player-center">
-          <svg viewBox="0 0 1240 1000" role="img" aria-label="Símbolo do Canal">
-            <use id="playerSymbol" href="#channel_12"></use>
-          </svg>
-        </div>
-
-        <div class="player-bottom">
-          <div class="bar"><div class="bar-fill"></div></div>
-          <div class="player-meta">
-            <span>Ao vivo</span>
-            <span>Áudio PT-BR</span>
+          <div>
+            <div class="meta">14.2K assistindo • Tecnologia & Dev</div>
+            <h2 class="title">Alanzoka_Dev</h2>
+            <p class="desc">Transmissão ao vivo com testes de player e baixa latência.</p>
+            <button class="action-btn" onclick="selectStream('Alanzoka_Dev', '#channel_2')">Assistir</button>
           </div>
         </div>
-      </div>
-    </section>
+      </article>
 
-    <section class="menu" id="menu-channels" data-v="2">
-      <div class="horizontal-track" id="track-2">
-        <article class="screen-item">
-          <div class="channel-panel">
-            <div class="channel-badge">
-              <svg viewBox="0 0 1240 1000"><use href="#channel_12"></use></svg>
-            </div>
-            <div>
-              <div class="channel-code">Canal 12</div>
-              <h2 class="title">TV Cultura</h2>
-              <p class="desc">Sinal digital ao vivo com programação cultural e jornalismo.</p>
-              <button class="action-btn" onclick="openInPlayer('TV Cultura', '#channel_12')">Sintonizar</button>
-            </div>
+      <article class="floating-slide">
+        <div class="streamer-panel">
+          <div class="avatar" style="background: linear-gradient(135deg, #10b981, #0ea5e9);">
+            <span class="live-tag">AO VIVO</span>
+            <span>GA</span>
           </div>
-        </article>
-
-        <article class="screen-item">
-          <div class="channel-panel">
-            <div class="channel-badge">
-              <svg viewBox="0 0 1240 1000"><use href="#channel_9"></use></svg>
-            </div>
-            <div>
-              <div class="channel-code">Canal 09</div>
-              <h2 class="title">SBT</h2>
-              <p class="desc">Transmissão aberta com entretenimento e programas de auditório.</p>
-              <button class="action-btn" onclick="openInPlayer('SBT', '#channel_9')">Sintonizar</button>
-            </div>
+          <div>
+            <div class="meta">38.9K assistindo • eSports Arena</div>
+            <h2 class="title">Gaules_Arena</h2>
+            <p class="desc">Cobertura ao vivo de campeonatos e partidas especiais.</p>
+            <button class="action-btn" onclick="selectStream('Gaules_Arena', '#channel_11')">Assistir</button>
           </div>
-        </article>
+        </div>
+      </article>
 
-        <article class="screen-item">
-          <div class="channel-panel">
-            <div class="channel-badge">
-              <svg viewBox="0 0 1240 1000"><use href="#channel_11"></use></svg>
-            </div>
-            <div>
-              <div class="channel-code">Canal 11</div>
-              <h2 class="title">TV Band</h2>
-              <p class="desc">Esportes, notícias e transmissões ao vivo.</p>
-              <button class="action-btn" onclick="openInPlayer('TV Band', '#channel_11')">Sintonizar</button>
-            </div>
+      <article class="floating-slide">
+        <div class="streamer-panel">
+          <div class="avatar" style="background: linear-gradient(135deg, #f59e0b, #ef4444);">
+            <span class="live-tag">AO VIVO</span>
+            <span>CA</span>
           </div>
-        </article>
-
-        <article class="screen-item">
-          <div class="channel-panel">
-            <div class="channel-badge">
-              <svg viewBox="0 0 1240 1000"><use href="#channel_13"></use></svg>
-            </div>
-            <div>
-              <div class="channel-code">Canal 13</div>
-              <h2 class="title">TV Brasil Central</h2>
-              <p class="desc">Programação regional e jornalismo ao vivo.</p>
-              <button class="action-btn" onclick="openInPlayer('TV Brasil Central', '#channel_13')">Sintonizar</button>
-            </div>
+          <div>
+            <div class="meta">22.5K assistindo • Variedades</div>
+            <h2 class="title">Casimiro_TV</h2>
+            <p class="desc">Replays, react e transmissões especiais em tempo real.</p>
+            <button class="action-btn" onclick="selectStream('Casimiro_TV', '#channel_9')">Assistir</button>
           </div>
-        </article>
+        </div>
+      </article>
+    </div>
+  </section>
 
-        <article class="screen-item">
-          <div class="channel-panel">
-            <div class="channel-badge">
-              <svg viewBox="0 0 1240 1000"><use href="#channel_5"></use></svg>
-            </div>
-            <div>
-              <div class="channel-code">Canal 05</div>
-              <h2 class="title">Canal 05</h2>
-              <p class="desc">Sinal ao vivo no catálogo de canais.</p>
-              <button class="action-btn" onclick="openInPlayer('Canal 05', '#channel_5')">Sintonizar</button>
-            </div>
+  <!-- Menu Flutuante Inferior: Channels (100vw x 100vh) -->
+  <section class="floating-menu bottom-drawer" id="drawer-channels" data-drawer="bottom">
+    <div class="horizontal-track" id="track-bottom">
+      <article class="floating-slide">
+        <div class="channel-panel">
+          <div class="channel-badge">
+            <svg viewBox="0 0 1240 1000"><use href="#channel_12"></use></svg>
           </div>
-        </article>
-      </div>
-    </section>
+          <div>
+            <div class="channel-code">Canal 12</div>
+            <h2 class="title">TV Cultura</h2>
+            <p class="desc">Sinal digital ao vivo com programação cultural e jornalismo.</p>
+            <button class="action-btn" onclick="selectStream('TV Cultura', '#channel_12')">Sintonizar</button>
+          </div>
+        </div>
+      </article>
 
-  </div>
+      <article class="floating-slide">
+        <div class="channel-panel">
+          <div class="channel-badge">
+            <svg viewBox="0 0 1240 1000"><use href="#channel_9"></use></svg>
+          </div>
+          <div>
+            <div class="channel-code">Canal 09</div>
+            <h2 class="title">SBT</h2>
+            <p class="desc">Transmissão aberta com entretenimento e programas de auditório.</p>
+            <button class="action-btn" onclick="selectStream('SBT', '#channel_9')">Sintonizar</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="floating-slide">
+        <div class="channel-panel">
+          <div class="channel-badge">
+            <svg viewBox="0 0 1240 1000"><use href="#channel_11"></use></svg>
+          </div>
+          <div>
+            <div class="channel-code">Canal 11</div>
+            <h2 class="title">TV Band</h2>
+            <p class="desc">Esportes, notícias e transmissões ao vivo.</p>
+            <button class="action-btn" onclick="selectStream('TV Band', '#channel_11')">Sintonizar</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="floating-slide">
+        <div class="channel-panel">
+          <div class="channel-badge">
+            <svg viewBox="0 0 1240 1000"><use href="#channel_13"></use></svg>
+          </div>
+          <div>
+            <div class="channel-code">Canal 13</div>
+            <h2 class="title">TV Brasil Central</h2>
+            <p class="desc">Programação regional e jornalismo ao vivo.</p>
+            <button class="action-btn" onclick="selectStream('TV Brasil Central', '#channel_13')">Sintonizar</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="floating-slide">
+        <div class="channel-panel">
+          <div class="channel-badge">
+            <svg viewBox="0 0 1240 1000"><use href="#channel_5"></use></svg>
+          </div>
+          <div>
+            <div class="channel-code">Canal 05</div>
+            <h2 class="title">Canal 05</h2>
+            <p class="desc">Sinal ao vivo no catálogo de canais.</p>
+            <button class="action-btn" onclick="selectStream('Canal 05', '#channel_5')">Sintonizar</button>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
 
   <script>
+    // activeDrawer: "none" (só player) | "top" (streamers sobrepostos) | "bottom" (canais sobrepostos)
     const state = {
-      v: 1,
-      h: [0, 0, 0]
+      activeDrawer: "none",
+      h: {
+        top: 0,
+        bottom: 0
+      }
     };
 
-    const verticalTrack = document.getElementById("verticalTrack");
-    const menus = document.querySelectorAll(".menu");
+    const playerLayer = document.getElementById("playerLayer");
+    const topDrawer = document.getElementById("drawer-streamers");
+    const bottomDrawer = document.getElementById("drawer-channels");
+    const topTrack = document.getElementById("track-top");
+    const bottomTrack = document.getElementById("track-bottom");
 
     function render() {
-      verticalTrack.style.transform = `translate3d(0, -${state.v * 100}vh, 0)`;
+      topDrawer.classList.toggle("open", state.activeDrawer === "top");
+      bottomDrawer.classList.toggle("open", state.activeDrawer === "bottom");
+      playerLayer.classList.toggle("dimmed", state.activeDrawer !== "none");
 
-      menus.forEach((menu, vIdx) => {
-        const track = menu.querySelector(".horizontal-track");
-        if (!track) return;
-        track.style.transform = `translate3d(-${state.h[vIdx] * 100}vw, 0, 0)`;
-      });
+      topTrack.style.transform = `translate3d(-${state.h.top * 100}vw, 0, 0)`;
+      bottomTrack.style.transform = `translate3d(-${state.h.bottom * 100}vw, 0, 0)`;
     }
 
-    function setVertical(targetV) {
-      if (targetV < 0 || targetV > 2) return;
-      state.v = targetV;
+    function stepVertical(dir) {
+      // dir < 0: movimento para cima | dir > 0: movimento para baixo
+      if (state.activeDrawer === "none") {
+        state.activeDrawer = dir < 0 ? "top" : "bottom";
+      } else if (state.activeDrawer === "top") {
+        if (dir > 0) state.activeDrawer = "none";
+      } else if (state.activeDrawer === "bottom") {
+        if (dir < 0) state.activeDrawer = "none";
+      }
       render();
     }
 
-    function setHorizontal(vIdx, targetH) {
-      const track = document.getElementById(`track-${vIdx}`);
-      if (!track) return;
+    function stepHorizontal(dir) {
+      if (state.activeDrawer === "none") return;
+      const track = state.activeDrawer === "top" ? topTrack : bottomTrack;
       const max = track.children.length - 1;
-      state.h[vIdx] = Math.max(0, Math.min(max, targetH));
+      const next = state.h[state.activeDrawer] + dir;
+      state.h[state.activeDrawer] = Math.max(0, Math.min(max, next));
       render();
     }
 
-    window.openInPlayer = function (title, href) {
+    window.selectStream = function (title, href) {
       document.getElementById("playerTitle").textContent = title;
       document.getElementById("playerSymbol").setAttribute("href", href);
-      setVertical(1);
+      state.activeDrawer = "none";
+      render();
     };
 
     window.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowUp") { e.preventDefault(); setVertical(state.v - 1); }
-      else if (e.key === "ArrowDown") { e.preventDefault(); setVertical(state.v + 1); }
-      else if (e.key === "ArrowLeft") { e.preventDefault(); setHorizontal(state.v, state.h[state.v] - 1); }
-      else if (e.key === "ArrowRight") { e.preventDefault(); setHorizontal(state.v, state.h[state.v] + 1); }
+      if (e.key === "ArrowUp") { e.preventDefault(); stepVertical(-1); }
+      else if (e.key === "ArrowDown") { e.preventDefault(); stepVertical(1); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); stepHorizontal(-1); }
+      else if (e.key === "ArrowRight") { e.preventDefault(); stepHorizontal(1); }
+      else if (e.key === "Escape") { state.activeDrawer = "none"; render(); }
     });
 
     let wheelLock = false;
@@ -604,9 +622,9 @@
       if (ax < 20 && ay < 20) return;
 
       wheelLock = true;
-      if (ay >= ax) setVertical(state.v + (e.deltaY > 0 ? 1 : -1));
-      else setHorizontal(state.v, state.h[state.v] + (e.deltaX > 0 ? 1 : -1));
-      setTimeout(() => (wheelLock = false), 450);
+      if (ay >= ax) stepVertical(e.deltaY > 0 ? 1 : -1);
+      else stepHorizontal(e.deltaX > 0 ? 1 : -1);
+      setTimeout(() => (wheelLock = false), 420);
     }, { passive: true });
 
     let startX = 0;
@@ -621,8 +639,8 @@
       const dy = e.changedTouches[0].screenY - startY;
       if (Math.abs(dx) < 40 && Math.abs(dy) < 40) return;
 
-      if (Math.abs(dy) >= Math.abs(dx)) setVertical(state.v + (dy < 0 ? 1 : -1));
-      else setHorizontal(state.v, state.h[state.v] + (dx < 0 ? 1 : -1));
+      if (Math.abs(dy) >= Math.abs(dx)) stepVertical(dy < 0 ? 1 : -1);
+      else stepHorizontal(dx < 0 ? 1 : -1);
     }, { passive: true });
 
     render();
