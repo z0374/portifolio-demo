@@ -3,296 +3,1026 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>IPTV — Streams, Player e Canais</title>
+  <title>Nestreaming — Matrix UI Demo</title>
   <style>
     :root {
-      --bg: #0b0e14;
-      --col-bg: #111620;
-      --card-bg: #192130;
-      --card-active: #233046;
+      --bg-dark: #090b10;
+      --bg-surface: #121722;
+      --bg-card: rgba(20, 26, 38, 0.85);
+      --border-subtle: rgba(255, 255, 255, 0.1);
       --accent: #38bdf8;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --border: rgba(255, 255, 255, 0.08);
-      --radius: 12px;
+      --accent-glow: rgba(56, 189, 248, 0.35);
+      --live-red: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --transition-snap: cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      user-select: none;
     }
 
+    html,
     body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      height: 100vh;
+      width: 100%;
+      height: 100%;
       overflow: hidden;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    [tabindex]:focus,
-    button:focus {
-      outline: 3px solid var(--accent);
-      outline-offset: 2px;
-    }
-
-    /* Cada coluna ocupa 100% da largura da tela */
-    .columns-board {
-      display: grid;
-      grid-auto-flow: column;
-      grid-auto-columns: 100vw;
-      height: 100vh;
-      width: 100vw;
-      overflow-x: auto;
-      overflow-y: hidden;
-      scroll-snap-type: x mandatory;
-      scrollbar-width: none;
-    }
-
-    .columns-board::-webkit-scrollbar {
-      display: none;
-    }
-
-    .v-column {
-      width: 100vw;
-      height: 100vh;
-      background: var(--col-bg);
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      overflow-y: auto;
-      scroll-snap-align: start;
-      scroll-snap-stop: always;
-    }
-
-    .col-header {
-      position: sticky;
+    /* HUD Superior & Navegação Rápida */
+    .hud-top {
+      position: fixed;
       top: 0;
-      background: var(--col-bg);
-      padding: 6px 2px 10px;
-      border-bottom: 1px solid var(--border);
+      left: 0;
+      width: 100%;
+      padding: 18px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 50;
+      pointer-events: none;
+      background: linear-gradient(to bottom, rgba(9, 11, 16, 0.85), transparent);
+    }
+
+    .brand {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      font-size: 0.9rem;
+      gap: 10px;
       font-weight: 800;
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-      color: var(--accent);
-      z-index: 2;
+      font-size: 1.15rem;
+      letter-spacing: 0.04em;
+      pointer-events: auto;
     }
 
-    .col-hint {
-      font-size: 0.75rem;
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+    }
+
+    .menu-pills {
+      display: flex;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(12px);
+      padding: 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      pointer-events: auto;
+    }
+
+    .menu-pill {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
       font-weight: 600;
-      text-transform: none;
-      letter-spacing: 0;
-      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.25s ease;
     }
 
-    .v-item {
-      width: 100%;
-      text-align: left;
-      background: var(--card-bg);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px 16px;
-      cursor: pointer;
+    .menu-pill:hover {
+      color: var(--text-main);
+    }
+
+    .menu-pill.active {
+      background: var(--accent);
+      color: #041019;
+      box-shadow: 0 0 16px var(--accent-glow);
+    }
+
+    .controls-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.65);
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Indicador Vertical Lateral */
+    .vertical-rail {
+      position: fixed;
+      right: 22px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 50;
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      transition: background 0.14s, border-color 0.14s;
+      gap: 14px;
+      align-items: center;
     }
 
-    .v-item:hover,
-    .v-item:focus {
-      background: var(--card-active);
+    .rail-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.25);
+      border: none;
+      cursor: pointer;
+      transition: all 0.3s ease;
     }
 
-    .v-item.active {
-      background: var(--card-active);
-      border-color: var(--accent);
+    .rail-dot.active {
+      height: 28px;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
     }
 
-    .item-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-    }
-
-    .item-sub {
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-
-    /* Coluna Player */
-    .player-frame {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #000;
-      border-radius: var(--radius);
+    /* Viewport Principal (Cima - Baixo) */
+    .viewport {
+      width: 100vw;
+      height: 100vh;
       overflow: hidden;
-      border: 1px solid var(--border);
+      position: relative;
+    }
+
+    .vertical-track {
+      width: 100vw;
+      height: 300vh; /* 3 menus de 100vh cada */
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.55s var(--transition-snap);
+      will-change: transform;
+    }
+
+    /* Cada Menu ocupa 100% Width e 100% Height */
+    .menu-section {
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    /* Trilho Horizontal Interno (Esq - Dir) */
+    .horizontal-track {
+      display: flex;
+      height: 100vh;
+      width: max-content;
+      transition: transform 0.5s var(--transition-snap);
+      will-change: transform;
+    }
+
+    /* Cada Slide Interno também ocupa 100vw x 100vh */
+    .slide-item {
+      width: 100vw;
+      height: 100vh;
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
+      padding: 80px 72px;
+      position: relative;
     }
 
-    .player-placeholder {
-      text-align: center;
-      padding: 20px;
-      color: var(--muted);
+    /* Botões de Navegação Horizontal */
+    .h-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 40;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 1px solid var(--border-subtle);
+      background: rgba(15, 23, 42, 0.75);
+      backdrop-filter: blur(8px);
+      color: var(--text-main);
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .h-nav-btn:hover {
+      background: var(--accent);
+      color: #041019;
+      border-color: var(--accent);
+    }
+
+    .h-nav-btn.prev {
+      left: 22px;
+    }
+
+    .h-nav-btn.next {
+      right: 54px;
+    }
+
+    .h-nav-btn:disabled {
+      opacity: 0.2;
+      pointer-events: none;
+    }
+
+    /* Paginação Inferior de cada Menu Horizontal */
+    .h-pagination {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 8px;
+      z-index: 40;
+      background: rgba(15, 23, 42, 0.7);
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .h-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.25);
+      transition: all 0.25s ease;
+    }
+
+    .h-dot.active {
+      width: 22px;
+      background: var(--accent);
+    }
+
+    /* ================= SEÇÃO 1: STREAMERS ================= */
+    #section-streamers {
+      background: radial-gradient(circle at 20% 20%, #1e1b4b 0%, #090b10 70%);
+    }
+
+    .streamer-card {
+      width: min(880px, 90vw);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 28px;
+      padding: 40px;
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 36px;
+      align-items: center;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .streamer-avatar {
+      width: 220px;
+      height: 220px;
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 4rem;
+      font-weight: 800;
+      color: #fff;
+      position: relative;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .live-badge {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: var(--live-red);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.06em;
+    }
+
+    .streamer-info h2 {
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+
+    .streamer-meta {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      color: var(--accent);
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .streamer-desc {
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    .watch-btn {
+      background: var(--accent);
+      color: #041019;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-weight: 700;
       font-size: 0.95rem;
-      line-height: 1.5;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .player-info {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px 16px;
+    .watch-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px var(--accent-glow);
+    }
+
+    /* ================= SEÇÃO 2: PLAYER ================= */
+    #section-player {
+      background: #05070a;
+    }
+
+    .player-stage {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #111827 0%, #05070a 80%);
+    }
+
+    .video-canvas {
+      width: min(1160px, 88vw);
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      position: relative;
+      overflow: hidden;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      justify-content: space-between;
+      padding: 28px;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.8);
     }
 
-    .badge {
-      align-self: flex-start;
-      font-size: 0.75rem;
-      font-weight: 700;
-      padding: 4px 10px;
+    .video-signal-bg {
+      position: absolute;
+      inset: 0;
+      opacity: 0.25;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.03) 0px,
+        rgba(255, 255, 255, 0.03) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+    }
+
+    .player-top-overlay {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 2;
+    }
+
+    .now-playing-tag {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(0, 0, 0, 0.6);
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      font-size: 0.88rem;
+    }
+
+    .player-center-icon {
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      text-align: center;
+    }
+
+    .player-center-icon svg {
+      width: 150px;
+      height: 120px;
+      filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.6));
+    }
+
+    .player-bottom-bar {
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.85), transparent);
+      padding-top: 20px;
+    }
+
+    .progress-line {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.2);
       border-radius: 999px;
-      background: rgba(56, 189, 248, 0.16);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 78%;
+      height: 100%;
+      background: var(--accent);
+    }
+
+    .player-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* ================= SEÇÃO 3: CHANNELS ================= */
+    #section-channels {
+      background: radial-gradient(circle at 80% 80%, #0f2942 0%, #090b10 70%);
+    }
+
+    .channel-showcase {
+      width: min(860px, 88vw);
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 28px;
+      padding: 44px;
+      display: flex;
+      align-items: center;
+      gap: 44px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .channel-logo-box {
+      width: 240px;
+      height: 194px;
+      background: #f8fafc;
+      border-radius: 22px;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+    }
+
+    .channel-logo-box svg {
+      width: 100%;
+      height: 100%;
+    }
+
+    .channel-details {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .channel-number {
+      font-size: 0.82rem;
+      font-weight: 800;
       color: var(--accent);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .channel-details h2 {
+      font-size: 2.2rem;
+    }
+
+    .channel-program {
+      color: var(--text-muted);
+      font-size: 1rem;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 768px) {
+      .streamer-card,
+      .channel-showcase {
+        grid-template-columns: 1fr;
+        flex-direction: column;
+        text-align: center;
+        padding: 28px;
+        gap: 20px;
+      }
+
+      .streamer-avatar {
+        width: 140px;
+        height: 140px;
+        margin: 0 auto;
+        font-size: 2.5rem;
+      }
+
+      .streamer-meta {
+        justify-content: center;
+      }
+
+      .channel-logo-box {
+        width: 180px;
+        height: 145px;
+      }
+
+      .controls-hint {
+        display: none;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="columns-board" id="board">
-    <!-- COLUNA 1: STREAMS (100% width) -->
-    <section class="v-column" id="col-streams" aria-label="Streams">
-      <div class="col-header">
-        <span>Streams</span>
-        <span class="col-hint">→ Player</span>
-      </div>
-      <button class="v-item active" data-stream="Stream 1 • Principal (1080p)">
-        <span class="item-title">Stream 1</span>
-        <span class="item-sub">Principal • 1080p</span>
-      </button>
-      <button class="v-item" data-stream="Stream 2 • Backup (720p)">
-        <span class="item-title">Stream 2</span>
-        <span class="item-sub">Backup • 720p</span>
-      </button>
-      <button class="v-item" data-stream="Stream 3 • Baixo Consumo">
-        <span class="item-title">Stream 3</span>
-        <span class="item-sub">Alternativo • Estável</span>
-      </button>
-    </section>
 
-    <!-- COLUNA 2: PLAYER (100% width — inicia visível) -->
-    <section class="v-column" id="col-player" aria-label="Player">
-      <div class="col-header">
-        <span>Player</span>
-        <span class="col-hint">← Streams | Canais →</span>
-      </div>
-      <div class="player-frame">
-        <!-- Substitua pelo seu <video> ou player HLS/DASH -->
-        <div class="player-placeholder" id="player-screen">
-          <strong>Player Ativo</strong><br />
-          <span id="player-status">Canal 40001 • Stream 1 • Principal (1080p)</span>
+  <!-- SVG Spritesheet Inline do Nestreaming -->
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position: absolute; width: 0; height: 0; overflow: hidden;" aria-hidden="true" data-sheet="nestreaming-canais-svgsheet">
+    <defs>
+      <radialGradient id="ch2-bgCircleGrad" cx="35%" cy="25%" r="75%">
+        <stop offset="0%" stop-color="#F6F2FF" />
+        <stop offset="55%" stop-color="#DCD0F5" />
+        <stop offset="100%" stop-color="#B9A6E8" />
+      </radialGradient>
+      <linearGradient id="ch2-tvGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#1E56F5" />
+        <stop offset="28%" stop-color="#1982C4" />
+        <stop offset="54%" stop-color="#119E66" />
+        <stop offset="76%" stop-color="#E5A910" />
+        <stop offset="100%" stop-color="#FF3A00" />
+      </linearGradient>
+      <radialGradient id="ch2-centerCircleGrad" cx="62%" cy="32%" r="68%">
+        <stop offset="0%" stop-color="#FFFFFF" />
+        <stop offset="55%" stop-color="#F4EEFF" />
+        <stop offset="100%" stop-color="#DFD2F7" />
+      </radialGradient>
+      <clipPath id="ch5-circleClip">
+        <circle cx="500" cy="500" r="485" />
+      </clipPath>
+      <clipPath id="ch9-circleClip">
+        <circle cx="500" cy="500" r="500" />
+      </clipPath>
+
+      <!-- Canal 1 (Fallback) -->
+      <symbol id="channel_1" viewBox="0 0 1240 1000">
+        <g transform="translate(120, 0)">
+          <path fill="#9BC3D8" d="M 358 552 L 665 552 L 665 785 C 665 805, 658 818, 646 832 L 538 968 C 524 984, 502 984, 488 968 L 376 832 C 364 818, 358 805, 358 785 Z" />
+          <rect x="85" y="18" width="854" height="538" rx="26" ry="26" fill="#BDD7E7" />
+          <rect x="99" y="31" width="826" height="511" rx="14" ry="14" fill="#686868" />
+        </g>
+      </symbol>
+
+      <!-- Canal 2 -->
+      <symbol id="channel_2" viewBox="0 0 1240 1000">
+        <g transform="translate(120, 0)">
+          <circle cx="500" cy="500" r="500" fill="url(#ch2-bgCircleGrad)" />
+          <path d="M 118 242 C 340 210, 660 210, 882 242 C 914 247, 934 270, 936 304 C 944 434, 944 566, 936 696 C 934 730, 914 753, 882 758 C 660 790, 340 790, 118 758 C 86 753, 66 730, 64 696 C 56 566, 56 434, 64 304 C 66 270, 86 247, 118 242 Z" fill="url(#ch2-tvGrad)" />
+          <circle cx="500" cy="500" r="204" fill="url(#ch2-centerCircleGrad)" />
+        </g>
+      </symbol>
+
+      <!-- Canal 3 -->
+      <symbol id="channel_3" viewBox="0 0 1240 1000">
+        <g transform="translate(120, 0)">
+          <g transform="translate(-4, -12) scale(5.65)">
+            <path fill="#AF0908" stroke="#AF0908" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" d=" M20.081470,60.152180 C25.105732,49.373775 32.425396,41.110447 43.925964,36.747177 C56.989288,31.791006 69.039398,34.314587 80.787376,40.589695 C83.714142,42.153015 86.498100,43.983700 90.000000,45.769890 C93.501900,43.983700 96.285858,42.153015 99.212624,40.589695 C110.960602,34.314587 123.010712,31.791006 136.074036,36.747177 C147.574604,41.110447 154.894268,49.373775 159.918530,60.152180 C166.000000,75.000000 157.000000,100.000000 137.093605,114.781929 C121.508411,125.607300 105.944901,136.463898 90.000000,147.557251 C74.055099,136.463898 58.491589,125.607300 42.906395,114.781929 C23.000000,100.000000 14.000000,75.000000 20.081470,60.152180 M86.820068,82.771103 C78.365540,75.958748 69.462662,69.900475 58.959816,66.651772 C53.212166,64.873932 47.440533,63.922344 42.676556,66.554886 C49.209774,73.108429 55.705017,79.623878 62.180943,86.119949 C59.435017,89.077271 57.139336,91.549683 54.471386,94.423019 C64.668137,98.957550 74.020493,103.250473 83.485756,107.278061 C89.649147,109.900658 95.748093,109.059372 101.898125,106.562462 C109.010902,103.674683 116.327766,101.289604 123.861603,98.576218 C121.013977,96.278641 117.512253,93.453308 114.888657,91.336487 C124.046646,81.525543 133.293961,71.618896 142.496857,61.759830 C126.687119,57.676311 113.375641,61.414650 102.639404,73.650444 C99.893990,76.779327 97.021248,79.796753 94.195610,82.854851 C92.053200,85.173508 89.807671,85.781227 86.820068,82.771103 z" />
+          </g>
+        </g>
+      </symbol>
+
+      <!-- Canal 5 -->
+      <symbol id="channel_5" viewBox="0 0 1240 1000">
+        <g transform="translate(120, 0)">
+          <g clip-path="url(#ch5-circleClip)" fill="#1B428A">
+            <path d="M 270 15 L 1000 15 L 1000 985 L 765 985 C 788 922, 804 855, 782 812 C 756 760, 682 722, 616 688 C 684 708, 768 726, 824 696 C 864 674, 872 622, 850 564 C 824 494, 742 442, 628 378 C 514 314, 386 218, 270 15 Z" />
+            <path d="M 162 118 C 228 228, 326 332, 444 398 C 332 356, 224 274, 146 154 Z" />
+            <path d="M 52 276 C 118 386, 204 468, 304 522 C 192 508, 98 446, 32 346 Z" />
+            <path d="M 15 524 C 78 656, 206 728, 376 746 C 526 762, 628 762, 688 796 C 732 820, 756 862, 772 912 L 745 985 L 15 985 Z" />
+          </g>
+        </g>
+      </symbol>
+
+      <!-- Canal 9 (SBT) -->
+      <symbol id="channel_9" viewBox="0 0 1240 1000">
+        <g transform="translate(120, 0)">
+          <circle cx="500" cy="500" r="500" fill="#222026" />
+          <g clip-path="url(#ch9-circleClip)">
+            <g opacity="0.32">
+              <ellipse cx="500" cy="275" rx="345" ry="440" fill="#A6CE39" transform="rotate(0 500 500)" />
+              <ellipse cx="500" cy="275" rx="345" ry="440" fill="#F9D41B" transform="rotate(45 500 500)" />
+              <ellipse cx="500" cy="275" rx="345" ry="440" fill="#EF5323" transform="rotate(90 500 500)" />
+              <ellipse cx="500" cy="275" rx="345" ry="440" fill="#C11E56" transform="rotate(135 500 500)" />
+              <ellipse cx="500" cy="275" rx="345" ry="440" fill="#5B2D90" transform="rotate(180 500 500)" />
+              <ellipse cx="500" cy="275" rx="345" ry="440" fill="#1D63B0" transform="rotate(225 500 500)" />
+              <ellipse cx="500" cy="275" rx="345" ry="440" fill="#19B5AF" transform="rotate(270 500 500)" />
+              <ellipse cx="500" cy="275" rx="345" ry="440" fill="#6BBF4B" transform="rotate(315 500 500)" />
+            </g>
+          </g>
+          <g fill="#FFFFFF">
+            <path d="M 326 392 C 326 346, 286 322, 224 322 C 154 322, 108 358, 108 412 C 108 462, 142 486, 206 502 C 254 514, 270 526, 270 548 C 270 572, 248 586, 214 586 C 178 586, 156 570, 152 544 L 96 544 C 100 604, 146 636, 216 636 C 288 636, 334 598, 334 540 C 334 486, 298 462, 232 446 C 186 435, 170 424, 170 404 C 170 382, 190 368, 222 368 C 254 368, 270 382, 274 404 L 326 392 Z" />
+            <path d="M 366 196 L 428 196 L 428 362 C 448 336, 480 322, 518 322 C 596 322, 650 384, 650 478 C 650 574, 596 636, 518 636 C 478 636, 446 620, 426 592 L 426 628 L 366 628 Z M 508 582 C 558 582, 586 542, 586 478 C 586 416, 558 376, 508 376 C 458 376, 428 416, 428 478 C 428 542, 458 582, 508 582 Z" />
+            <path d="M 730 232 L 792 232 L 792 330 L 864 330 L 864 382 L 792 382 L 792 536 C 792 568, 806 582, 838 582 C 848 582, 858 580, 866 578 L 866 630 C 852 634, 834 636, 816 636 C 754 636, 730 606, 730 544 L 730 382 L 682 382 L 682 330 L 730 330 Z" />
+          </g>
+        </g>
+      </symbol>
+
+      <!-- Canal 11 (TV Band) -->
+      <symbol id="channel_11" viewBox="0 0 1240 1000">
+        <g transform="translate(120, 105)">
+          <path fill="#FBC108" fill-rule="evenodd" d="M 500 0 C 716 0, 898 110, 980 250 C 988 263, 988 279, 980 292 C 898 432, 716 534, 500 534 C 284 534, 102 432, 20 292 C 12 279, 12 263, 20 250 C 102 110, 284 0, 500 0 Z M 500 32 C 340 32, 208 134, 198 267 C 198 271, 198 273, 198 277 C 208 408, 340 506, 500 506 C 660 506, 792 408, 802 277 C 802 273, 802 271, 802 267 C 792 134, 660 32, 500 32 Z" />
+          <circle cx="500" cy="269" r="207" fill="#008940" />
+          <g fill="#008940">
+            <path fill-rule="evenodd" d="M 38 594 L 204 594 C 246 594, 268 612, 262 644 C 258 666, 244 680, 222 686 C 246 692, 260 710, 254 738 C 246 772, 214 788, 166 788 L 0 788 Z M 102 643 L 97 667 L 164 667 C 172 667, 177 662, 178 655 C 180 647, 175 643, 166 643 Z M 91 711 L 85 738 L 158 738 C 167 738, 172 733, 174 725 C 176 716, 171 711, 161 711 Z" />
+            <path fill-rule="evenodd" d="M 338 594 L 434 594 L 486 788 L 388 788 L 384 762 L 314 762 L 298 788 L 210 788 Z M 370 656 L 336 723 L 382 723 Z" />
+            <path d="M 505 594 L 595 594 L 648 708 L 668 594 L 752 594 L 713 788 L 623 788 L 567 690 L 548 788 L 465 788 Z" />
+            <path fill-rule="evenodd" d="M 764 594 L 914 594 C 978 594, 1008 634, 996 694 C 983 756, 932 788, 862 788 L 724 788 Z M 831 646 L 814 736 L 864 736 C 892 736, 908 721, 913 692 C 919 661, 904 646, 876 646 Z" />
+          </g>
+        </g>
+      </symbol>
+
+      <!-- Canal 12 (TV Cultura) -->
+      <symbol id="channel_12" viewBox="0 0 1240 1000">
+        <g transform="translate(120, 0)">
+          <g transform="translate(100, 153) scale(1.6)">
+            <g transform="translate(-877.83, -235.28)">
+              <g transform="matrix(1.2562813, 0, 0, 1.2562813, -224.97151, -171.41723)">
+                <path fill="#27ba59" d="m 1028.2988,323.73047 0,99.96484 97.6953,0 0,-99.96484 -97.6953,0 z m 103.8184,109.80664 c -0.9803,-0.007 -1.953,0.009 -2.9024,0.0606 -28.4814,1.57741 -49.6581,21.07891 -47.7714,56.35937 l 0,92.31055 48.9414,0 0,-99.50196 101.9765,-0.38867 0,-48.77929 -97.2968,0 c -0.9792,-0.0281 -1.9671,-0.0543 -2.9473,-0.0606 z m -109.5391,0.0391 c -0.9649,-0.0125 -1.9386,-0.005 -2.9179,0.0215 l -97.29887,0 0,48.77929 101.97847,0.38867 0,99.50196 48.9414,0 0,-92.31055 c 1.9496,-36.45653 -20.7905,-55.99405 -50.7031,-56.38086 z" />
+                <path fill="#39409e" d="m 909.20703,606.38281 -0.39062,0.0781 c -9.17136,0.22611 -16.62625,3.50764 -22.28516,9.27734 -5.61989,5.84763 -8.5841,13.13854 -8.70117,21.83203 l 0,0.14453 0,0.14063 c 0.17576,8.73251 3.12033,16.21665 8.70117,21.98633 5.65891,5.80866 12.99636,8.77196 21.85547,9.00586 l 0.14453,0 c 5.46375,-0.0318 10.10905,-1.1699 14.01172,-3.11914 3.90271,-1.94921 7.25862,-4.4441 10.30273,-7.71875 l 0.78125,-1.16993 -0.78125,-0.77929 -6.55664,-6.54883 -0.78125,-1.16992 -1.16992,1.16992 c -2.34159,2.3391 -4.72293,3.89704 -7.14258,5.14453 -2.34163,1.16952 -5.11237,1.95117 -8.42969,1.95117 -5.30763,-0.14438 -9.32715,-1.95065 -12.5664,-5.57617 -3.12216,-3.50858 -5.03527,-7.95234 -5.15234,-13.41016 0,-0.0467 0.003,-0.0901 0,-0.14062 0.003,-0.0506 0,-0.0937 0,-0.14453 0.1248,-5.41883 1.95197,-9.90157 4.99609,-13.41016 3.12214,-3.50862 7.41502,-5.30103 12.72265,-5.41797 3.12217,0.0318 5.73654,0.77974 8.15626,1.94922 2.34158,1.16955 4.8008,2.72889 6.98632,4.87305 l 1.17188,1.16797 1.16992,-1.16797 6.55664,-7.56446 0.78125,-1.16796 -0.78125,-0.78125 c -2.73191,-2.72893 -6.01118,-5.02876 -9.71875,-6.70508 -3.90266,-1.55938 -8.35062,-2.72852 -13.73633,-2.72852 l -0.14453,0 z m 329.14067,0.76367 -0.2852,0.7793 -25.4453,57.95899 -0.7813,1.94921 1.9512,0 10.4219,0 0.7793,0 0.289,-0.77929 5.6973,-13.13867 25.291,0 5.5801,13.13867 0.2852,0.77929 1.1699,0 10.5762,0 1.9531,0 -0.7813,-1.94921 -25.289,-57.95899 -0.3907,-0.7793 -0.7812,0 -9.4434,0 -0.7812,0 -0.016,0 z m -233.92,0.19922 0.1328,0.11719 0,1.55859 0,57.5293 0,1.56055 1.5625,0 40.2989,0 1.5605,0 0,-1.56055 0,-9.12109 0,-1.56055 -1.5605,0 -28.8809,0 0,-46.96484 0,-1.5586 -1.5605,0 -9.9903,0 -1.5625,0 z m -63.66598,0.0391 -0.0781,0.0781 0,1.55859 0,33.13672 c 0.0859,8.57655 2.34225,15.39988 7.14258,20 4.6442,4.52218 11.04423,6.70508 18.84961,6.70508 7.88345,-0.003 14.32261,-2.33915 19.00586,-6.86133 4.72225,-4.63911 7.06453,-11.46103 7.14258,-20.27148 l 0,-32.70899 0,-1.55859 -1.56055,0 -10.14844,0 -1.16992,0 0,1.55859 0,33.13672 c -0.0429,5.10695 -1.17207,8.77233 -3.51367,11.15039 -2.34161,2.33907 -5.3066,3.50782 -9.56055,3.50782 -4.29297,-0.0222 -7.45519,-1.55937 -9.71875,-3.89844 -2.34163,-2.33903 -3.51172,-6.11971 -3.51172,-11.26563 l 0,-32.70898 0,-1.55859 -1.16992,0 -10.14843,0 -1.56055,0 z m 154.00978,0 -0.078,0.0781 0,1.55859 0,33.13672 c 0.09,8.57655 2.3403,15.39988 7.1406,20 4.6442,4.52218 11.0443,6.70508 18.8496,6.70508 7.8835,-0.003 14.3245,-2.33915 19.0078,-6.86133 4.7222,-4.63911 7.0626,-11.46103 7.1406,-20.27148 l 0,-32.70899 0,-1.55859 -1.5605,0 -10.1465,0 -1.1719,0 0,1.55859 0,33.13672 c -0.043,5.10695 -1.1701,8.77233 -3.5117,11.15039 -2.3416,2.33907 -5.3086,3.50782 -9.5625,3.50782 -4.293,-0.0222 -7.4533,-1.55937 -9.7168,-3.89844 -2.3416,-2.33903 -3.5117,-6.11971 -3.5117,-11.26563 l 0,-32.70898 0,-1.55859 -1.1719,0 -10.1465,0 -1.5605,0 z m 61.8359,0.0508 0,1.55859 0,57.52539 0,1.56055 1.5625,0 9.9903,0 1.5605,0 0,-1.56055 0,-18.71289 10.5762,0 13.7383,19.57031 0.3906,0.39063 0.7793,0 12.0215,0 2.7304,0 -1.5605,-1.94922 -14.5957,-20.70117 c 3.5124,-1.16952 6.5958,-2.72806 8.8594,-5.41797 2.7319,-3.11876 4.2149,-7.33025 4.2929,-12.28125 l 0,-0.13867 0,-0.14453 c -0.01,-2.72892 -0.3917,-5.14712 -1.5625,-7.40821 -0.7806,-2.33907 -2.3412,-4.17129 -3.9023,-5.84765 l 0,-0.14453 c -1.9513,-1.94926 -4.4871,-3.50764 -7.4141,-4.4043 -3.1222,-1.16952 -6.3999,-1.56055 -10.1465,-1.56055 l -25.5644,0 -1.5606,0 -0.1953,-0.33398 z m -118.9316,0.0273 0,1.55859 0,9.43555 0,1.16797 1.1719,0 16.8593,0 0,46.82422 0,1.56055 1.5606,0 10.3027,0 1.1719,0 0,-1.56055 0,-46.82422 16.8594,0 1.5605,0 0,-1.16797 0,-9.43555 0,-1.55859 -1.5605,0 -46.7305,0 -1.1719,0 -0.023,0 z m 131.7715,11.94141 13.3086,0 c 3.5124,0.0191 6.2438,0.77854 8,2.33789 1.5611,1.16951 2.7324,3.11908 2.7324,6.0039 l 0,0.14063 c -0.035,2.7289 -0.7811,4.52249 -2.7324,6.0039 -1.9514,1.55939 -4.2531,2.3379 -7.7266,2.3379 l -13.4258,0 0,-16.56836 -0.1562,-0.25586 z m 74.3261,4.74023 7.8438,17.9707 -15.5723,0 7.7285,-17.9707 z" />
+              </g>
+            </g>
+          </g>
+        </g>
+      </symbol>
+
+      <!-- Canal 13 (TV Brasil Central) -->
+      <symbol id="channel_13" viewBox="0 0 1240 1000">
+        <g transform="translate(120, 0)">
+          <g transform="translate(40, 20) scale(0.92)" fill="#379C4D">
+            <path d="M 136 205 L 206 205 L 206 322 L 276 322 L 276 382 L 206 382 L 206 546 C 206 575, 222 588, 252 588 C 262 588, 272 586, 280 584 L 280 644 C 266 648, 248 650, 230 650 C 162 650, 136 618, 136 554 L 136 382 L 94 382 L 94 322 L 136 322 Z" />
+            <path fill-rule="evenodd" d="M 332 205 L 402 205 L 402 362 C 424 334, 458 318, 498 318 C 582 318, 642 384, 642 484 C 642 584, 582 650, 498 650 C 456 650, 422 634, 400 604 L 400 642 L 332 642 Z M 488 590 C 542 590, 572 548, 572 484 C 572 420, 542 378, 488 378 C 434 378, 402 420, 402 484 C 402 548, 434 590, 488 590 Z" />
+            <path d="M 946 404 L 884 432 C 868 398, 840 378, 804 378 C 752 378, 720 420, 720 484 C 720 548, 752 590, 804 590 C 840 590, 868 570, 884 536 L 946 564 C 922 620, 870 650, 802 650 C 710 650, 650 584, 650 484 C 650 384, 710 318, 802 318 C 870 318, 922 348, 946 404 Z" />
+          </g>
+        </g>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- HUD Superior -->
+  <header class="hud-top">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <span>NESTREAMING</span>
+    </div>
+
+    <nav class="menu-pills" aria-label="Navegação de Menus">
+      <button class="menu-pill" data-v="0">Streamers</button>
+      <button class="menu-pill active" data-v="1">Player</button>
+      <button class="menu-pill" data-v="2">Channels</button>
+    </nav>
+
+    <div class="controls-hint">↑↓ Menus • ←→ Conteúdos</div>
+  </header>
+
+  <!-- Indicador Vertical Direito -->
+  <aside class="vertical-rail" aria-label="Posição Vertical">
+    <button class="rail-dot" data-v="0" title="Streamers"></button>
+    <button class="rail-dot active" data-v="1" title="Player"></button>
+    <button class="rail-dot" data-v="2" title="Channels"></button>
+  </aside>
+
+  <!-- Viewport Principal 100vw x 100vh -->
+  <main class="viewport" id="viewport">
+    <div class="vertical-track" id="verticalTrack">
+
+      <!-- MENU 0: STREAMERS (100% Width x 100% Height) -->
+      <section class="menu-section" id="section-streamers" data-menu="0">
+        <button class="h-nav-btn prev" data-dir="-1" aria-label="Streamer Anterior">←</button>
+        <button class="h-nav-btn next" data-dir="1" aria-label="Próximo Streamer">→</button>
+
+        <div class="horizontal-track" id="track-0">
+          <div class="slide-item">
+            <article class="streamer-card">
+              <div class="streamer-avatar" style="background: linear-gradient(135deg, #6366f1, #ec4899);">
+                <span class="live-badge">AO VIVO</span>
+                <span>AL</span>
+              </div>
+              <div class="streamer-info">
+                <div class="streamer-meta">● 14.2K assistindo • Tecnologia & Dev</div>
+                <h2>Alanzoka_Dev</h2>
+                <p class="streamer-desc">Construindo players HLS de baixa latência e testando transmissões em 4K direto na edge.</p>
+                <button class="watch-btn" onclick="playStream('Alanzoka_Dev — Tech Live', '#channel_2')">Assistir no Player</button>
+              </div>
+            </article>
+          </div>
+
+          <div class="slide-item">
+            <article class="streamer-card">
+              <div class="streamer-avatar" style="background: linear-gradient(135deg, #10b981, #0ea5e9);">
+                <span class="live-badge">AO VIVO</span>
+                <span>GA</span>
+              </div>
+              <div class="streamer-info">
+                <div class="streamer-meta">● 38.9K assistindo • eSports Arena</div>
+                <h2>Gaules_Arena</h2>
+                <p class="streamer-desc">Cobertura completa das finais internacionais com áudio multipista e estatísticas em tempo real.</p>
+                <button class="watch-btn" onclick="playStream('Gaules_Arena — Finais Ao Vivo', '#channel_11')">Assistir no Player</button>
+              </div>
+            </article>
+          </div>
+
+          <div class="slide-item">
+            <article class="streamer-card">
+              <div class="streamer-avatar" style="background: linear-gradient(135deg, #f59e0b, #ef4444);">
+                <span class="live-badge">AO VIVO</span>
+                <span>CA</span>
+              </div>
+              <div class="streamer-info">
+                <div class="streamer-meta">● 22.5K assistindo • Variedades & Esportes</div>
+                <h2>Casimiro_TV</h2>
+                <p class="streamer-desc">Reagindo aos melhores momentos da rodada e transmissões especiais exclusivas.</p>
+                <button class="watch-btn" onclick="playStream('Casimiro_TV — Transmissão Especial', '#channel_9')">Assistir no Player</button>
+              </div>
+            </article>
+          </div>
         </div>
-      </div>
-      <div class="player-info">
-        <span class="badge">AO VIVO</span>
-        <div class="item-title" id="now-playing-title">Canal 40001</div>
-        <div class="item-sub" id="now-playing-sub">Stream 1 • Principal (1080p)</div>
-      </div>
-    </section>
 
-    <!-- COLUNA 3: CANAIS (100% width) -->
-    <section class="v-column" id="col-channels" aria-label="Canais">
-      <div class="col-header">
-        <span>Canais</span>
-        <span class="col-hint">← Player</span>
-      </div>
-      <button class="v-item active" data-channel="Canal 40001">
-        <span class="item-title">40001</span>
-        <span class="item-sub">Transmissão principal</span>
-      </button>
-      <button class="v-item" data-channel="Canal 90001">
-        <span class="item-title">90001</span>
-        <span class="item-sub">Programação contínua</span>
-      </button>
-      <button class="v-item" data-channel="Canal 90002">
-        <span class="item-title">90002</span>
-        <span class="item-sub">Stream 24h</span>
-      </button>
-      <button class="v-item" data-channel="Canal 90003">
-        <span class="item-title">90003</span>
-        <span class="item-sub">Reprises / VOD</span>
-      </button>
-      <button class="v-item" data-channel="Canal 90004">
-        <span class="item-title">90004</span>
-        <span class="item-sub">Extra</span>
-      </button>
-    </section>
-  </div>
+        <div class="h-pagination" id="dots-0"></div>
+      </section>
+
+      <!-- MENU 1: PLAYER (100% Width x 100% Height) -->
+      <section class="menu-section" id="section-player" data-menu="1">
+        <div class="horizontal-track" id="track-1">
+          <div class="slide-item">
+            <div class="player-stage">
+              <div class="video-canvas">
+                <div class="video-signal-bg"></div>
+
+                <div class="player-top-overlay">
+                  <div class="now-playing-tag">
+                    <span class="brand-dot" style="background:#ef4444; box-shadow:0 0 8px #ef4444;"></span>
+                    <strong id="playerTitle">TV Cultura — Sinal Digital HD</strong>
+                  </div>
+                  <div class="now-playing-tag">HLS 1080p60 • 4.8 Mbps</div>
+                </div>
+
+                <div class="player-center-icon">
+                  <svg viewBox="0 0 1240 1000" role="img" aria-label="Canal Ativo">
+                    <use id="playerSvgUse" href="#channel_12"></use>
+                  </svg>
+                  <span style="color: var(--text-muted); font-size: 0.9rem;">
+                    Deslize para <strong>cima (Streamers)</strong> ou para <strong>baixo (Channels)</strong>
+                  </span>
+                </div>
+
+                <div class="player-bottom-bar">
+                  <div class="progress-line">
+                    <div class="progress-fill"></div>
+                  </div>
+                  <div class="player-actions">
+                    <span>▶ Reproduzindo ao vivo</span>
+                    <span>Áudio: PT-BR (AAC) • Latência: 1.8s</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MENU 2: CHANNELS (100% Width x 100% Height) -->
+      <section class="menu-section" id="section-channels" data-menu="2">
+        <button class="h-nav-btn prev" data-dir="-1" aria-label="Canal Anterior">←</button>
+        <button class="h-nav-btn next" data-dir="1" aria-label="Próximo Canal">→</button>
+
+        <div class="horizontal-track" id="track-2">
+          <div class="slide-item">
+            <article class="channel-showcase">
+              <div class="channel-logo-box">
+                <svg viewBox="0 0 1240 1000"><use href="#channel_12"></use></svg>
+              </div>
+              <div class="channel-details">
+                <span class="channel-number">Canal 12 • Aberto HD</span>
+                <h2>TV Cultura</h2>
+                <p class="channel-program">Agora: Jornal da Cultura • Programação educativa e cultural ao vivo.</p>
+                <button class="watch-btn" onclick="playStream('TV Cultura — Sinal Digital HD', '#channel_12')">Sintonizar Canal</button>
+              </div>
+            </article>
+          </div>
+
+          <div class="slide-item">
+            <article class="channel-showcase">
+              <div class="channel-logo-box">
+                <svg viewBox="0 0 1240 1000"><use href="#channel_9"></use></svg>
+              </div>
+              <div class="channel-details">
+                <span class="channel-number">Canal 09 • Aberto HD</span>
+                <h2>SBT</h2>
+                <p class="channel-program">Agora: Programa Silvio Santos • Entretenimento e auditório.</p>
+                <button class="watch-btn" onclick="playStream('SBT — Sinal Nacional HD', '#channel_9')">Sintonizar Canal</button>
+              </div>
+            </article>
+          </div>
+
+          <div class="slide-item">
+            <article class="channel-showcase">
+              <div class="channel-logo-box">
+                <svg viewBox="0 0 1240 1000"><use href="#channel_11"></use></svg>
+              </div>
+              <div class="channel-details">
+                <span class="channel-number">Canal 11 • Aberto HD</span>
+                <h2>TV Band</h2>
+                <p class="channel-program">Agora: Show do Esporte • Cobertura esportiva e jornalismo.</p>
+                <button class="watch-btn" onclick="playStream('TV Band — Esportes & Notícias', '#channel_11')">Sintonizar Canal</button>
+              </div>
+            </article>
+          </div>
+
+          <div class="slide-item">
+            <article class="channel-showcase">
+              <div class="channel-logo-box">
+                <svg viewBox="0 0 1240 1000"><use href="#channel_13"></use></svg>
+              </div>
+              <div class="channel-details">
+                <span class="channel-number">Canal 13 • Regional HD</span>
+                <h2>TV Brasil Central</h2>
+                <p class="channel-program">Agora: TBC Notícias • Informação regional de Goiás em tempo real.</p>
+                <button class="watch-btn" onclick="playStream('TV Brasil Central — Regional HD', '#channel_13')">Sintonizar Canal</button>
+              </div>
+            </article>
+          </div>
+
+          <div class="slide-item">
+            <article class="channel-showcase">
+              <div class="channel-logo-box">
+                <svg viewBox="0 0 1240 1000"><use href="#channel_5"></use></svg>
+              </div>
+              <div class="channel-details">
+                <span class="channel-number">Canal 05 • Aberto HD</span>
+                <h2>Rede TV / Regional</h2>
+                <p class="channel-program">Agora: Transmissão Ao Vivo • Sinal M3U otimizado.</p>
+                <button class="watch-btn" onclick="playStream('Canal 05 — Transmissão Ao Vivo', '#channel_5')">Sintonizar Canal</button>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <div class="h-pagination" id="dots-2"></div>
+      </section>
+
+    </div>
+  </main>
 
   <script>
-    const board = document.getElementById('board');
-    const playerCol = document.getElementById('col-player');
-
+    // Estado da matriz 2D: vIndex inicia em 1 (Player)
     const state = {
-      stream: 'Stream 1 • Principal (1080p)',
-      channel: 'Canal 40001'
+      vIndex: 1,
+      hIndex: [0, 0, 0], // Índice horizontal independente para Streamers (0), Player (1) e Channels (2)
+      isAnimating: false
     };
 
-    const statusEl = document.getElementById('player-status');
-    const titleEl = document.getElementById('now-playing-title');
-    const subEl = document.getElementById('now-playing-sub');
+    const verticalTrack = document.getElementById("verticalTrack");
+    const menuPills = document.querySelectorAll(".menu-pill");
+    const railDots = document.querySelectorAll(".rail-dot");
+    const sections = document.querySelectorAll(".menu-section");
 
-    function syncPlayer() {
-      statusEl.textContent = `${state.channel} • ${state.stream}`;
-      titleEl.textContent = state.channel;
-      subEl.textContent = state.stream;
-    }
+    // Inicializa paginação horizontal para cada menu com múltiplos itens
+    sections.forEach((section, vIdx) => {
+      const track = section.querySelector(".horizontal-track");
+      const slidesCount = track.children.length;
+      const dotsContainer = document.getElementById(`dots-${vIdx}`);
 
-    function bindColumnSelection(selector, key) {
-      const items = [...document.querySelectorAll(selector)];
-      items.forEach((item) => {
-        item.addEventListener('click', () => {
-          items.forEach((el) => el.classList.remove('active'));
-          item.classList.add('active');
-          state[key] = item.dataset[key];
-          syncPlayer();
+      if (dotsContainer && slidesCount > 1) {
+        for (let i = 0; i < slidesCount; i++) {
+          const dot = document.createElement("span");
+          dot.className = "h-dot" + (i === 0 ? " active" : "");
+          dot.addEventListener("click", () => goHorizontal(vIdx, i));
+          dotsContainer.appendChild(dot);
+        }
+      }
+
+      section.querySelectorAll(".h-nav-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const dir = Number(btn.dataset.dir);
+          goHorizontal(vIdx, state.hIndex[vIdx] + dir);
         });
+      });
+    });
+
+    function updateUI() {
+      // Move eixo vertical (100vh por menu)
+      verticalTrack.style.transform = `translate3d(0, -${state.vIndex * 100}vh, 0)`;
+
+      // Atualiza HUD superior e trilho lateral
+      menuPills.forEach((pill, idx) => pill.classList.toggle("active", idx === state.vIndex));
+      railDots.forEach((dot, idx) => dot.classList.toggle("active", idx === state.vIndex));
+
+      // Atualiza trilhos horizontais e botões
+      sections.forEach((section, vIdx) => {
+        const track = section.querySelector(".horizontal-track");
+        const slidesCount = track.children.length;
+        const currentH = state.hIndex[vIdx];
+
+        track.style.transform = `translate3d(-${currentH * 100}vw, 0, 0)`;
+
+        const prevBtn = section.querySelector(".h-nav-btn.prev");
+        const nextBtn = section.querySelector(".h-nav-btn.next");
+        if (prevBtn) prevBtn.disabled = currentH === 0;
+        if (nextBtn) nextBtn.disabled = currentH >= slidesCount - 1;
+
+        const dots = section.querySelectorAll(".h-dot");
+        dots.forEach((d, idx) => d.classList.toggle("active", idx === currentH));
       });
     }
 
-    bindColumnSelection('[data-stream]', 'stream');
-    bindColumnSelection('[data-channel]', 'channel');
+    function goVertical(targetV) {
+      if (targetV < 0 || targetV > 2 || targetV === state.vIndex) return;
+      state.vIndex = targetV;
+      updateUI();
+    }
 
-    // Inicia com a coluna Player visível na tela
-    window.addEventListener('DOMContentLoaded', () => {
-      board.scrollLeft = playerCol.offsetLeft;
+    function goHorizontal(vIdx, targetH) {
+      const track = document.getElementById(`track-${vIdx}`);
+      const maxH = track.children.length - 1;
+      const clampedH = Math.max(0, Math.min(maxH, targetH));
+      state.hIndex[vIdx] = clampedH;
+      updateUI();
+    }
+
+    // Troca o canal/stream ativo e leva direto para o Player (menu central)
+    window.playStream = function (title, symbolHref) {
+      document.getElementById("playerTitle").textContent = title;
+      document.getElementById("playerSvgUse").setAttribute("href", symbolHref);
+      goVertical(1);
+    };
+
+    // Cliques nos botões de menu
+    [...menuPills, ...railDots].forEach((el) => {
+      el.addEventListener("click", () => goVertical(Number(el.dataset.v)));
     });
 
-    // Setas esquerda/direita alternam entre colunas de 100% da largura
-    document.addEventListener('keydown', (e) => {
-      if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
-      const cols = [...document.querySelectorAll('.v-column')];
-      const currentIndex = Math.round(board.scrollLeft / window.innerWidth);
-      const nextIndex = e.key === 'ArrowRight'
-        ? Math.min(cols.length - 1, currentIndex + 1)
-        : Math.max(0, currentIndex - 1);
-
-      e.preventDefault();
-      cols[nextIndex].scrollIntoView({ behavior: 'smooth', inline: 'start' });
-      const firstBtn = cols[nextIndex].querySelector('button');
-      if (firstBtn) firstBtn.focus({ preventScroll: true });
+    // Navegação por teclado (Setas Cima/Baixo e Esq/Dir)
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowUp") {
+        e.preventDefault();
+        goVertical(state.vIndex - 1);
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        goVertical(state.vIndex + 1);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        goHorizontal(state.vIndex, state.hIndex[state.vIndex] - 1);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        goHorizontal(state.vIndex, state.hIndex[state.vIndex] + 1);
+      }
     });
+
+    // Navegação por Wheel (Mouse / Trackpad com debounce para snap limpo)
+    let wheelLock = false;
+    window.addEventListener("wheel", (e) => {
+      if (wheelLock) return;
+      const absX = Math.abs(e.deltaX);
+      const absY = Math.abs(e.deltaY);
+
+      if (absX < 20 && absY < 20) return;
+
+      wheelLock = true;
+      if (absY >= absX) {
+        goVertical(state.vIndex + (e.deltaY > 0 ? 1 : -1));
+      } else {
+        goHorizontal(state.vIndex, state.hIndex[state.vIndex] + (e.deltaX > 0 ? 1 : -1));
+      }
+
+      setTimeout(() => (wheelLock = false), 480);
+    }, { passive: true });
+
+    // Navegação por Touch (Swipe Mobile / TV)
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    window.addEventListener("touchstart", (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
+    }, { passive: true });
+
+    window.addEventListener("touchend", (e) => {
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      const dy = e.changedTouches[0].screenY - touchStartY;
+      if (Math.abs(dx) < 40 && Math.abs(dy) < 40) return;
+
+      if (Math.abs(dy) >= Math.abs(dx)) {
+        goVertical(state.vIndex + (dy < 0 ? 1 : -1));
+      } else {
+        goHorizontal(state.vIndex, state.hIndex[state.vIndex] + (dx < 0 ? 1 : -1));
+      }
+    }, { passive: true });
+
+    // Posiciona inicialmente no Player (vIndex = 1)
+    updateUI();
   </script>
 </body>
 </html>
