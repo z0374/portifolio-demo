@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Verificando Link de Destino...</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #181b22;
+      --border: #2a2f3a;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #e11d48;
+      --accent-hover: #be123c;
+      --ready: #10b981;
+      --ready-hover: #059669;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px;
+    }
+
+    .topbar {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .badge-18 {
+      background: rgba(225, 29, 72, 0.15);
+      color: #fb7185;
+      border: 1px solid rgba(225, 29, 72, 0.4);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.75rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      margin: auto 0;
+    }
+
+    /* Slots de Anúncios */
+    .ad-slot {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px dashed var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      overflow: hidden;
+    }
+
+    .ad-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #64748b;
+      margin-bottom: 4px;
+    }
+
+    .ad-banner-top {
+      min-height: 90px;
+      max-width: 728px;
+    }
+
+    .ad-box-bottom {
+      min-height: 250px;
+      max-width: 336px;
+    }
+
+    /* Cartão Central */
+    .gate-card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .gate-card h1 {
+      font-size: 1.25rem;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .gate-card p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 20px;
+      line-height: 1.4;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 8px;
+      background: #0f1115;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.25s linear, background-color 0.3s ease;
+    }
+
+    .action-btn {
+      width: 100%;
+      padding: 14px 20px;
+      font-size: 1rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      cursor: not-allowed;
+      background: #2a2f3a;
+      color: var(--muted);
+      transition: all 0.2s ease;
+    }
+
+    .action-btn.unlocked {
+      cursor: pointer;
+      background: var(--ready);
+      color: #ffffff;
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.3);
+    }
+
+    .action-btn.unlocked:hover {
+      background: var(--ready-hover);
+      transform: translateY(-1px);
+    }
+
+    .step-hint {
+      margin-top: 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    footer {
+      width: 100%;
+      max-width: 760px;
+      text-align: center;
+      font-size: 0.75rem;
+      color: #64748b;
+      padding-top: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <span>Redirecionamento Seguro</span>
+    <span class="badge-18">+18 CONTEÚDO ADULTO</span>
+  </header>
+
+  <main class="container">
+    <!-- SLOT 1: BANNER TOPO (728x90 Desktop / 320x50 Mobile) -->
+    <div class="ad-slot ad-banner-top">
+      <span class="ad-label">Publicidade</span>
+      <div id="ad-top-container">
+        <!-- Cole aqui o script do banner topo (ExoClick / JuicyAds / Adsterra) -->
+      </div>
+    </div>
+
+    <!-- CARTÃO CENTRAL DE CONTAGEM E AÇÃO -->
+    <section class="gate-card">
+      <h1 id="status-title">Preparando seu link...</h1>
+      <p id="status-desc">Aguarde alguns segundos enquanto validamos o destino solicitado.</p>
+
+      <div class="progress-wrap">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+
+      <button id="go-btn" class="action-btn" disabled>
+        Aguarde <span id="timer-count">8</span>s...
+      </button>
+
+      <div class="step-hint" id="step-hint">
+        O botão será liberado automaticamente ao final da contagem.
+      </div>
+    </section>
+
+    <!-- SLOT 2: RETÂNGULO CENTRAL/INFERIOR (300x250) -->
+    <div class="ad-slot ad-box-bottom">
+      <span class="ad-label">Publicidade</span>
+      <div id="ad-bottom-container">
+        <!-- Cole aqui o script do banner 300x250 -->
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    Esta página atua apenas como redirecionador de links externos. Ao prosseguir, você confirma ter 18 anos ou mais.
+  </footer>
+
+  <!-- SLOT 3: SCRIPT GLOBAL (Pop-under / Social Bar) -->
+  <!-- Cole aqui scripts globais da rede de anúncios antes do fechamento do body -->
+
+  <script>
+    // Configuração rápida (será injetada dinamicamente pelo Cloudflare Worker depois)
+    const CONFIG = {
+      waitSeconds: 8,
+      targetUrl: "https://exemplo.com/destino-final",
+      smartlinkUrl: "", // Opcional: URL de Smartlink para abrir no 1º clique
+      requireDoubleClickSmartlink: false
+    };
+
+    const btn = document.getElementById("go-btn");
+    const timerSpan = document.getElementById("timer-count");
+    const progressBar = document.getElementById("progress-bar");
+    const statusTitle = document.getElementById("status-title");
+    const statusDesc = document.getElementById("status-desc");
+    const stepHint = document.getElementById("step-hint");
+
+    let remaining = CONFIG.waitSeconds;
+    let smartlinkTriggered = false;
+
+    const interval = setInterval(() => {
+      remaining--;
+      const elapsed = CONFIG.waitSeconds - remaining;
+      const pct = Math.min(100, (elapsed / CONFIG.waitSeconds) * 100);
+      progressBar.style.width = pct + "%";
+
+      if (remaining > 0) {
+        timerSpan.textContent = remaining;
+      } else {
+        clearInterval(interval);
+        progressBar.style.backgroundColor = "var(--ready)";
+        statusTitle.textContent = "Link Liberado!";
+        statusDesc.textContent = "Clique no botão abaixo para acessar o destino.";
+        btn.disabled = false;
+        btn.classList.add("unlocked");
+        btn.textContent = "ACESSAR CONTEÚDO AGORA";
+        stepHint.textContent = "Redirecionamento direto verificado.";
+      }
+    }, 1000);
+
+    btn.addEventListener("click", () => {
+      if (btn.disabled) return;
+
+      // Se houver Smartlink configurado para disparar antes do destino final
+      if (CONFIG.requireDoubleClickSmartlink && CONFIG.smartlinkUrl && !smartlinkTriggered) {
+        smartlinkTriggered = true;
+        window.open(CONFIG.smartlinkUrl, "_blank", "noopener,noreferrer");
+        btn.textContent = "CLIQUE NOVAMENTE PARA ABRIR";
+        stepHint.textContent = "Seu destino está pronto.";
+        return;
+      }
+
+      window.location.href = CONFIG.targetUrl;
+    });
+  </script>
+</body>
+</html>
