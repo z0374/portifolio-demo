@@ -17,6 +17,7 @@
       --dog-accent: #f59e0b;
       --dog-accent-hover: #d97706;
       --warn: #f59e0b;
+      --error: #ef4444;
       --ready: #10b981;
       --ready-hover: #059669;
     }
@@ -133,6 +134,52 @@
       color: var(--muted);
       margin-bottom: 20px;
       line-height: 1.4;
+    }
+
+    .dob-group {
+      text-align: left;
+      margin-bottom: 14px;
+    }
+
+    .dob-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .dob-input {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #0f1115;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      color-scheme: dark;
+    }
+
+    .dob-input:focus {
+      border-color: var(--accent);
+    }
+
+    .age-error {
+      display: none;
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      font-size: 0.83rem;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      line-height: 1.35;
+      text-align: left;
+    }
+
+    .age-error.visible {
+      display: block;
     }
 
     .age-actions {
@@ -319,7 +366,7 @@
 
     <!-- CARTÃO CENTRAL -->
     <section class="gate-card">
-      <!-- TELA 0 (SORTEADA COM BAIXA PROBABILIDADE ANTES DA IDADE): CACHORRO CAÇADOR DE LINKS -->
+      <!-- TELA 0: CACHORRO CAÇADOR DE LINKS -->
       <div id="stage-dog" class="stage-dog">
         <div class="dog-art" aria-hidden="true">
           <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
@@ -355,14 +402,21 @@
         </div>
       </div>
 
-      <!-- TELA 1: CONFIRMAÇÃO DE IDADE -->
+      <!-- TELA 1: CONFIRMAÇÃO DE IDADE COM DATA DE ANIVERSÁRIO -->
       <div id="stage-1" class="stage-1">
         <h1>Confirmação de Idade (+18)</h1>
-        <p>Este link leva a conteúdo restrito para maiores de 18 anos. Confirme sua idade para iniciar o redirecionamento.</p>
+        <p>Este link leva a conteúdo restrito para maiores de 18 anos. Informe sua data de aniversário para continuar.</p>
+
+        <div class="dob-group">
+          <label for="dob-input" class="dob-label">Data de aniversário</label>
+          <input id="dob-input" class="dob-input" type="date" required>
+        </div>
+
+        <div id="age-error" class="age-error"></div>
 
         <div class="age-actions">
           <button id="confirm-age-btn" class="confirm-btn" type="button">
-            TENHO 18 ANOS OU MAIS — CONTINUAR
+            CONFIRMAR IDADE E CONTINUAR
           </button>
           <button id="exit-btn" class="exit-btn" type="button">
             Sair / Voltar
@@ -370,7 +424,7 @@
         </div>
 
         <div class="step-hint">
-          Etapa 1 de 2: verificação de idade antes da conexão.
+          Etapa 1 de 2: é necessário ter pelo menos 18 anos completos.
         </div>
       </div>
 
@@ -422,7 +476,7 @@
       fallbackExitUrl: "https://www.google.com",
       smartlinkUrl: "", // Opcional: URL de Smartlink para abrir ao confirmar idade
       openSmartlinkOnAgeConfirm: false,
-      dogScreenChance: 0.12 // Probabilidade baixa antes da idade (ex.: 0.12 = 12% das visitas)
+      dogScreenChance: 1 // 1 = 100% no primeiro momento (depois pode reduzir, ex.: 0.12)
     };
 
     const stageDog = document.getElementById("stage-dog");
@@ -430,6 +484,8 @@
     const stage2 = document.getElementById("stage-2");
 
     const dogContinueBtn = document.getElementById("dog-continue-btn");
+    const dobInput = document.getElementById("dob-input");
+    const ageError = document.getElementById("age-error");
     const confirmAgeBtn = document.getElementById("confirm-age-btn");
     const exitBtn = document.getElementById("exit-btn");
 
@@ -446,6 +502,45 @@
       stage1.classList.remove("active");
       stage2.classList.remove("active");
       targetStage.classList.add("active");
+    }
+
+    function showAgeError(msg) {
+      ageError.textContent = msg;
+      ageError.classList.add("visible");
+    }
+
+    function hideAgeError() {
+      ageError.textContent = "";
+      ageError.classList.remove("visible");
+    }
+
+    function calculateAge(dateStr) {
+      const parts = dateStr.split("-");
+      if (parts.length !== 3) return -1;
+
+      const year = Number(parts[0]);
+      const month = Number(parts[1]);
+      const day = Number(parts[2]);
+      if (!year || !month || !day) return -1;
+
+      const birthDate = new Date(year, month - 1, day);
+      if (
+        birthDate.getFullYear() !== year ||
+        birthDate.getMonth() !== month - 1 ||
+        birthDate.getDate() !== day
+      ) {
+        return -1;
+      }
+
+      const today = new Date();
+      if (birthDate > today) return -1;
+
+      let age = today.getFullYear() - year;
+      const monthDiff = today.getMonth() - (month - 1);
+      if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < day)) {
+        age--;
+      }
+      return age;
     }
 
     function initInitialStage() {
@@ -523,15 +618,40 @@
     }
 
     dogContinueBtn.addEventListener("click", () => {
+      hideAgeError();
       showStage(stage1);
     });
 
     confirmAgeBtn.addEventListener("click", () => {
+      const value = dobInput.value.trim();
+      if (!value) {
+        showAgeError("Por favor, preencha sua data de aniversário.");
+        dobInput.focus();
+        return;
+      }
+
+      const age = calculateAge(value);
+      if (age < 0) {
+        showAgeError("Digite uma data de aniversário válida.");
+        dobInput.focus();
+        return;
+      }
+
+      if (age < 18) {
+        showAgeError("Acesso permitido apenas para maiores de 18 anos.");
+        return;
+      }
+
+      hideAgeError();
+
       if (CONFIG.openSmartlinkOnAgeConfirm && CONFIG.smartlinkUrl) {
         window.open(CONFIG.smartlinkUrl, "_blank", "noopener,noreferrer");
       }
+
       startLoginStage();
     });
+
+    dobInput.addEventListener("input", hideAgeError);
 
     exitBtn.addEventListener("click", () => {
       if (window.history.length > 1) {
@@ -545,7 +665,7 @@
       window.location.href = CONFIG.targetUrl;
     });
 
-    // Inicia sorteando se exibe a tela do cachorro antes da confirmação de idade
+    // Inicia com 100% na tela do cachorro (CONFIG.dogScreenChance = 1)
     initInitialStage();
   </script>
 </body>
