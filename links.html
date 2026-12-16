@@ -14,6 +14,9 @@
       --muted: #94a3b8;
       --accent: #e11d48;
       --accent-hover: #be123c;
+      --dog-accent: #f59e0b;
+      --dog-accent-hover: #d97706;
+      --warn: #f59e0b;
       --ready: #10b981;
       --ready-hover: #059669;
     }
@@ -102,6 +105,11 @@
       max-width: 336px;
     }
 
+    .ad-dog-mid {
+      min-height: 100px;
+      margin-bottom: 18px;
+    }
+
     /* Cartão Central */
     .gate-card {
       width: 100%;
@@ -127,6 +135,99 @@
       line-height: 1.4;
     }
 
+    .age-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .confirm-btn {
+      width: 100%;
+      padding: 14px 20px;
+      font-size: 1rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      background: var(--accent);
+      color: #ffffff;
+      transition: all 0.2s ease;
+    }
+
+    .confirm-btn:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .dog-btn {
+      width: 100%;
+      padding: 14px 20px;
+      font-size: 1rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      background: var(--dog-accent);
+      color: #0f1115;
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.28);
+      transition: all 0.2s ease;
+    }
+
+    .dog-btn:hover {
+      background: var(--dog-accent-hover);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .exit-btn {
+      width: 100%;
+      padding: 11px 16px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.2s ease;
+    }
+
+    .exit-btn:hover {
+      color: var(--text);
+      border-color: #475569;
+    }
+
+    .stage-dog,
+    .stage-1,
+    .stage-2 {
+      display: none;
+    }
+
+    .stage-dog.active,
+    .stage-1.active,
+    .stage-2.active {
+      display: block;
+    }
+
+    .dog-art {
+      width: 92px;
+      height: 92px;
+      margin: 0 auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .dog-quote {
+      font-size: 1.02rem !important;
+      font-weight: 600;
+      color: var(--text) !important;
+      margin-bottom: 16px !important;
+    }
+
     .progress-wrap {
       width: 100%;
       height: 8px;
@@ -141,30 +242,45 @@
       height: 100%;
       width: 0%;
       background: var(--accent);
-      transition: width 0.25s linear, background-color 0.3s ease;
+      transition: width 0.08s linear, background-color 0.3s ease;
+    }
+
+    .blocked-alert {
+      display: none;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fbbf24;
+      font-size: 0.84rem;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      line-height: 1.35;
+    }
+
+    .blocked-alert.visible {
+      display: block;
     }
 
     .action-btn {
+      display: none;
       width: 100%;
       padding: 14px 20px;
       font-size: 1rem;
       font-weight: 700;
       border: none;
       border-radius: 10px;
-      cursor: not-allowed;
-      background: #2a2f3a;
-      color: var(--muted);
-      transition: all 0.2s ease;
-    }
-
-    .action-btn.unlocked {
       cursor: pointer;
       background: var(--ready);
       color: #ffffff;
       box-shadow: 0 4px 16px rgba(16, 185, 129, 0.3);
+      transition: all 0.2s ease;
     }
 
-    .action-btn.unlocked:hover {
+    .action-btn.visible {
+      display: block;
+    }
+
+    .action-btn:hover {
       background: var(--ready-hover);
       transform: translateY(-1px);
     }
@@ -201,21 +317,83 @@
       </div>
     </div>
 
-    <!-- CARTÃO CENTRAL DE CONTAGEM E AÇÃO -->
+    <!-- CARTÃO CENTRAL -->
     <section class="gate-card">
-      <h1 id="status-title">Preparando seu link...</h1>
-      <p id="status-desc">Aguarde alguns segundos enquanto validamos o destino solicitado.</p>
+      <!-- TELA 0 (SORTEADA COM BAIXA PROBABILIDADE ANTES DA IDADE): CACHORRO CAÇADOR DE LINKS -->
+      <div id="stage-dog" class="stage-dog">
+        <div class="dog-art" aria-hidden="true">
+          <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
+            <path d="M16 14C11 14 8 20 10 28C11 32 14 34 17 34L20 20L16 14Z" fill="#d97706"/>
+            <path d="M48 14C53 14 56 20 54 28C53 32 50 34 47 34L44 20L48 14Z" fill="#d97706"/>
+            <rect x="17" y="16" width="30" height="30" rx="13" fill="#f59e0b"/>
+            <circle cx="26" cy="28" r="3" fill="#0f1115"/>
+            <circle cx="38" cy="28" r="3" fill="#0f1115"/>
+            <path d="M29 35H35L32 39L29 35Z" fill="#1e1b4b"/>
+            <path d="M25 41C27 44 30 44 32 41C34 44 37 44 39 41" stroke="#0f1115" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M36 43C36 48 42 48 42 43" fill="#fb7185"/>
+          </svg>
+        </div>
+        <h1>Rastro Encontrado!</h1>
+        <p id="dog-message" class="dog-quote">
+          Obrigado por usar nosso encurtador, meu cachorro caçador de links agradece
+        </p>
 
-      <div class="progress-wrap">
-        <div class="progress-bar" id="progress-bar"></div>
+        <!-- SLOT EXTRA DE ANÚNCIO EXIBIDO NA TELA DO CACHORRO -->
+        <div class="ad-slot ad-dog-mid">
+          <span class="ad-label">Publicidade</span>
+          <div id="ad-dog-container">
+            <!-- Cole aqui um banner nativo ou 300x100 opcional -->
+          </div>
+        </div>
+
+        <button id="dog-continue-btn" class="dog-btn" type="button">
+          Dizer... AuAuAu!
+        </button>
+
+        <div class="step-hint">
+          Bônus surpresa antes da verificação de idade.
+        </div>
       </div>
 
-      <button id="go-btn" class="action-btn" disabled>
-        Aguarde <span id="timer-count">8</span>s...
-      </button>
+      <!-- TELA 1: CONFIRMAÇÃO DE IDADE -->
+      <div id="stage-1" class="stage-1">
+        <h1>Confirmação de Idade (+18)</h1>
+        <p>Este link leva a conteúdo restrito para maiores de 18 anos. Confirme sua idade para iniciar o redirecionamento.</p>
 
-      <div class="step-hint" id="step-hint">
-        O botão será liberado automaticamente ao final da contagem.
+        <div class="age-actions">
+          <button id="confirm-age-btn" class="confirm-btn" type="button">
+            TENHO 18 ANOS OU MAIS — CONTINUAR
+          </button>
+          <button id="exit-btn" class="exit-btn" type="button">
+            Sair / Voltar
+          </button>
+        </div>
+
+        <div class="step-hint">
+          Etapa 1 de 2: verificação de idade antes da conexão.
+        </div>
+      </div>
+
+      <!-- TELA 2: CARREGAMENTO AUTOMÁTICO + FALLBACK SE BLOQUEADO -->
+      <div id="stage-2" class="stage-2">
+        <h1 id="status-title">Conectando ao destino...</h1>
+        <p id="status-desc">Estabelecendo sessão segura. Você será redirecionado automaticamente em <span id="timer-count">2.0</span>s.</p>
+
+        <div class="progress-wrap">
+          <div class="progress-bar" id="progress-bar"></div>
+        </div>
+
+        <div id="blocked-alert" class="blocked-alert">
+          O seu navegador bloqueou o redirecionamento automático. Clique no botão abaixo para abrir o destino manualmente.
+        </div>
+
+        <button id="go-btn" class="action-btn" type="button">
+          ABRIR LINK DE DESTINO
+        </button>
+
+        <div class="step-hint" id="step-hint">
+          Etapa 2 de 2: redirecionamento automático em andamento...
+        </div>
       </div>
     </section>
 
@@ -238,56 +416,137 @@
   <script>
     // Configuração rápida (será injetada dinamicamente pelo Cloudflare Worker depois)
     const CONFIG = {
-      waitSeconds: 8,
+      loginDurationMs: 2000, // Delay entre 1500 (1.5s) e 3000 (3s)
       targetUrl: "https://exemplo.com/destino-final",
-      smartlinkUrl: "", // Opcional: URL de Smartlink para abrir no 1º clique
-      requireDoubleClickSmartlink: false
+      openInNewTab: true, // true = tenta abrir em nova aba (detecta pop-up blocker) | false = mesma aba
+      fallbackExitUrl: "https://www.google.com",
+      smartlinkUrl: "", // Opcional: URL de Smartlink para abrir ao confirmar idade
+      openSmartlinkOnAgeConfirm: false,
+      dogScreenChance: 0.12 // Probabilidade baixa antes da idade (ex.: 0.12 = 12% das visitas)
     };
+
+    const stageDog = document.getElementById("stage-dog");
+    const stage1 = document.getElementById("stage-1");
+    const stage2 = document.getElementById("stage-2");
+
+    const dogContinueBtn = document.getElementById("dog-continue-btn");
+    const confirmAgeBtn = document.getElementById("confirm-age-btn");
+    const exitBtn = document.getElementById("exit-btn");
 
     const btn = document.getElementById("go-btn");
     const timerSpan = document.getElementById("timer-count");
     const progressBar = document.getElementById("progress-bar");
     const statusTitle = document.getElementById("status-title");
     const statusDesc = document.getElementById("status-desc");
+    const blockedAlert = document.getElementById("blocked-alert");
     const stepHint = document.getElementById("step-hint");
 
-    let remaining = CONFIG.waitSeconds;
-    let smartlinkTriggered = false;
+    function showStage(targetStage) {
+      stageDog.classList.remove("active");
+      stage1.classList.remove("active");
+      stage2.classList.remove("active");
+      targetStage.classList.add("active");
+    }
 
-    const interval = setInterval(() => {
-      remaining--;
-      const elapsed = CONFIG.waitSeconds - remaining;
-      const pct = Math.min(100, (elapsed / CONFIG.waitSeconds) * 100);
-      progressBar.style.width = pct + "%";
-
-      if (remaining > 0) {
-        timerSpan.textContent = remaining;
+    function initInitialStage() {
+      const chance = Math.max(0, Math.min(1, Number(CONFIG.dogScreenChance) || 0));
+      if (Math.random() < chance) {
+        showStage(stageDog);
       } else {
-        clearInterval(interval);
-        progressBar.style.backgroundColor = "var(--ready)";
-        statusTitle.textContent = "Link Liberado!";
-        statusDesc.textContent = "Clique no botão abaixo para acessar o destino.";
-        btn.disabled = false;
-        btn.classList.add("unlocked");
-        btn.textContent = "ACESSAR CONTEÚDO AGORA";
-        stepHint.textContent = "Redirecionamento direto verificado.";
+        showStage(stage1);
       }
-    }, 1000);
+    }
+
+    function showBlockedFallback() {
+      progressBar.style.backgroundColor = "var(--warn)";
+      statusTitle.textContent = "Redirecionamento Bloqueado";
+      statusDesc.textContent = "Não foi possível abrir o link automaticamente neste navegador.";
+      blockedAlert.classList.add("visible");
+      btn.classList.add("visible");
+      stepHint.textContent = "Toque no botão verde acima para continuar.";
+    }
+
+    function attemptAutoRedirect() {
+      statusTitle.textContent = "Redirecionando...";
+      statusDesc.textContent = "Abrindo o link de destino...";
+
+      if (CONFIG.openInNewTab) {
+        const popup = window.open(CONFIG.targetUrl, "_blank", "noopener,noreferrer");
+
+        if (!popup || popup.closed || typeof popup.closed === "undefined") {
+          showBlockedFallback();
+        } else {
+          progressBar.style.backgroundColor = "var(--ready)";
+          statusTitle.textContent = "Link Aberto!";
+          statusDesc.textContent = "O destino foi aberto em uma nova aba. Caso não tenha visto, use o botão abaixo.";
+          btn.classList.add("visible");
+          stepHint.textContent = "Redirecionamento concluído.";
+        }
+      } else {
+        try {
+          window.location.assign(CONFIG.targetUrl);
+        } catch (err) {
+          showBlockedFallback();
+          return;
+        }
+
+        setTimeout(() => {
+          showBlockedFallback();
+        }, 900);
+      }
+    }
+
+    function startLoginStage() {
+      showStage(stage2);
+
+      const duration = Math.max(1500, Math.min(3000, Number(CONFIG.loginDurationMs) || 2000));
+      const startTime = performance.now();
+      timerSpan.textContent = (duration / 1000).toFixed(1);
+
+      function tick(now) {
+        const elapsed = now - startTime;
+        const pct = Math.min(100, (elapsed / duration) * 100);
+        const remainingSec = Math.max(0, (duration - elapsed) / 1000);
+
+        progressBar.style.width = pct.toFixed(1) + "%";
+        timerSpan.textContent = remainingSec.toFixed(1);
+
+        if (elapsed < duration) {
+          requestAnimationFrame(tick);
+        } else {
+          progressBar.style.width = "100%";
+          attemptAutoRedirect();
+        }
+      }
+
+      requestAnimationFrame(tick);
+    }
+
+    dogContinueBtn.addEventListener("click", () => {
+      showStage(stage1);
+    });
+
+    confirmAgeBtn.addEventListener("click", () => {
+      if (CONFIG.openSmartlinkOnAgeConfirm && CONFIG.smartlinkUrl) {
+        window.open(CONFIG.smartlinkUrl, "_blank", "noopener,noreferrer");
+      }
+      startLoginStage();
+    });
+
+    exitBtn.addEventListener("click", () => {
+      if (window.history.length > 1) {
+        window.history.back();
+      } else {
+        window.location.href = CONFIG.fallbackExitUrl;
+      }
+    });
 
     btn.addEventListener("click", () => {
-      if (btn.disabled) return;
-
-      // Se houver Smartlink configurado para disparar antes do destino final
-      if (CONFIG.requireDoubleClickSmartlink && CONFIG.smartlinkUrl && !smartlinkTriggered) {
-        smartlinkTriggered = true;
-        window.open(CONFIG.smartlinkUrl, "_blank", "noopener,noreferrer");
-        btn.textContent = "CLIQUE NOVAMENTE PARA ABRIR";
-        stepHint.textContent = "Seu destino está pronto.";
-        return;
-      }
-
       window.location.href = CONFIG.targetUrl;
     });
+
+    // Inicia sorteando se exibe a tela do cachorro antes da confirmação de idade
+    initInitialStage();
   </script>
 </body>
 </html>
