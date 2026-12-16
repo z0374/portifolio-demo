@@ -428,25 +428,23 @@
         </div>
       </div>
 
-      <!-- TELA 2: CARREGAMENTO AUTOMÁTICO + FALLBACK SE BLOQUEADO -->
+      <!-- TELA 2: CARREGAMENTO COM TEMPO MÍNIMO E MÁXIMO DE 6S -->
       <div id="stage-2" class="stage-2">
-        <h1 id="status-title">Conectando ao destino...</h1>
-        <p id="status-desc">Estabelecendo sessão segura. Você será redirecionado automaticamente em <span id="timer-count">2.0</span>s.</p>
+        <h1 id="status-title">Buscando destino...</h1>
+        <p id="status-desc">Tempo mínimo restante: <span id="timer-count">2.0</span>s (máx. 6.0s)</p>
 
         <div class="progress-wrap">
           <div class="progress-bar" id="progress-bar"></div>
         </div>
 
-        <div id="blocked-alert" class="blocked-alert">
-          O seu navegador bloqueou o redirecionamento automático. Clique no botão abaixo para abrir o destino manualmente.
-        </div>
+        <div id="blocked-alert" class="blocked-alert"></div>
 
         <button id="go-btn" class="action-btn" type="button">
           ABRIR LINK DE DESTINO
         </button>
 
         <div class="step-hint" id="step-hint">
-          Etapa 2 de 2: redirecionamento automático em andamento...
+          Carregando destino até 75%...
         </div>
       </div>
     </section>
@@ -468,15 +466,16 @@
   <!-- Cole aqui scripts globais da rede de anúncios antes do fechamento do body -->
 
   <script>
-    // Configuração rápida (será injetada dinamicamente pelo Cloudflare Worker depois)
     const CONFIG = {
-      loginDurationMs: 2000, // Delay entre 1500 (1.5s) e 3000 (3s)
-      targetUrl: "https://www.google.com",
+      loginDurationMs: 2000, // Tempo mínimo total do load (entre 1500 e 3000 ms)
+      maxWaitMs: 6000, // Tempo máximo de espera do .txt (6 segundos)
+      linksFolder: "./links", // Pasta dos arquivos .txt no GitHub Pages (ex.: ./links/abc123.txt)
+      targetUrl: "https://www.google.com", // Destino padrão de teste / fallback
       openInNewTab: true, // true = tenta abrir em nova aba (detecta pop-up blocker) | false = mesma aba
       fallbackExitUrl: "https://www.google.com",
       smartlinkUrl: "", // Opcional: URL de Smartlink para abrir ao confirmar idade
       openSmartlinkOnAgeConfirm: false,
-      dogScreenChance: 1 // 1 = 100% no primeiro momento (depois pode reduzir, ex.: 0.12)
+      dogScreenChance: 1 // 1 = 100% no primeiro momento
     };
 
     const stageDog = document.getElementById("stage-dog");
@@ -496,6 +495,8 @@
     const statusDesc = document.getElementById("status-desc");
     const blockedAlert = document.getElementById("blocked-alert");
     const stepHint = document.getElementById("step-hint");
+
+    let resolvedTargetUrl = CONFIG.targetUrl;
 
     function showStage(targetStage) {
       stageDog.classList.remove("active");
@@ -552,13 +553,72 @@
       }
     }
 
-    function showBlockedFallback() {
+    function getCodeFromQuery() {
+      const params = new URLSearchParams(window.location.search);
+      const raw = (params.get("c") || "").trim();
+      return raw.replace(/[^a-zA-Z0-9_-]/g, "");
+    }
+
+    // Retorna { url, loaded }: loaded = true apenas quando o .txt respondeu com URL válida dentro do prazo
+    async function fetchTargetFromTxt(maxMs) {
+      const code = getCodeFromQuery();
+      if (!code) {
+        return { url: CONFIG.targetUrl, loaded: true };
+      }
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), maxMs);
+
+      try {
+        const res = await fetch(`${CONFIG.linksFolder}/${code}.txt`, {
+          cache: "no-store",
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+
+        if (!res.ok) {
+          return { url: CONFIG.targetUrl, loaded: false };
+        }
+
+        const text = (await res.text()).trim();
+        if (/^https?:\/\//i.test(text)) {
+          return { url: text, loaded: true };
+        }
+        return { url: CONFIG.targetUrl, loaded: false };
+      } catch (_) {
+        clearTimeout(timeoutId);
+        return { url: CONFIG.targetUrl, loaded: false };
+      }
+    }
+
+    function showNoticeAndButton(title, desc, alertMsg, hintMsg) {
       progressBar.style.backgroundColor = "var(--warn)";
-      statusTitle.textContent = "Redirecionamento Bloqueado";
-      statusDesc.textContent = "Não foi possível abrir o link automaticamente neste navegador.";
+      statusTitle.textContent = title;
+      statusDesc.textContent = desc;
+      blockedAlert.textContent = alertMsg;
       blockedAlert.classList.add("visible");
       btn.classList.add("visible");
-      stepHint.textContent = "Toque no botão verde acima para continuar.";
+      stepHint.textContent = hintMsg;
+    }
+
+    function showBlockedFallback() {
+      showNoticeAndButton(
+        "Redirecionamento Bloqueado",
+        "Não foi possível abrir o link automaticamente neste navegador.",
+        "O seu navegador bloqueou o redirecionamento automático. Clique no botão abaixo para abrir o destino manualmente.",
+        "Toque no botão verde acima para continuar."
+      );
+    }
+
+    function showTxtTimeoutWarning() {
+      const code = getCodeFromQuery();
+      const detalhe = code ? ` para o código "${code}"` : "";
+      showNoticeAndButton(
+        "Tempo Limite Atingido (6s)",
+        "O arquivo de link não carregou dentro de 6 segundos.",
+        `Aviso: não foi possível carregar o arquivo .txt${detalhe} em até 6s. Você pode tentar abrir o link manualmente pelo botão abaixo.`,
+        "Carregamento pausado em 75% por tempo limite."
+      );
     }
 
     function attemptAutoRedirect() {
@@ -566,7 +626,7 @@
       statusDesc.textContent = "Abrindo o link de destino...";
 
       if (CONFIG.openInNewTab) {
-        const popup = window.open(CONFIG.targetUrl, "_blank", "noopener,noreferrer");
+        const popup = window.open(resolvedTargetUrl, "_blank", "noopener,noreferrer");
 
         if (!popup || popup.closed || typeof popup.closed === "undefined") {
           showBlockedFallback();
@@ -579,7 +639,7 @@
         }
       } else {
         try {
-          window.location.assign(CONFIG.targetUrl);
+          window.location.assign(resolvedTargetUrl);
         } catch (err) {
           showBlockedFallback();
           return;
@@ -591,30 +651,109 @@
       }
     }
 
-    function startLoginStage() {
-      showStage(stage2);
+    function animateProgress(fromPct, toPct, durationMs, onDone) {
+      const safeDuration = Math.max(50, durationMs);
+      const start = performance.now();
 
-      const duration = Math.max(1500, Math.min(3000, Number(CONFIG.loginDurationMs) || 2000));
-      const startTime = performance.now();
-      timerSpan.textContent = (duration / 1000).toFixed(1);
+      function frame(now) {
+        const t = Math.min(1, (now - start) / safeDuration);
+        const currentPct = fromPct + (toPct - fromPct) * t;
+        progressBar.style.width = currentPct.toFixed(1) + "%";
 
-      function tick(now) {
-        const elapsed = now - startTime;
-        const pct = Math.min(100, (elapsed / duration) * 100);
-        const remainingSec = Math.max(0, (duration - elapsed) / 1000);
-
-        progressBar.style.width = pct.toFixed(1) + "%";
-        timerSpan.textContent = remainingSec.toFixed(1);
-
-        if (elapsed < duration) {
-          requestAnimationFrame(tick);
+        if (t < 1) {
+          requestAnimationFrame(frame);
         } else {
-          progressBar.style.width = "100%";
-          attemptAutoRedirect();
+          progressBar.style.width = toPct.toFixed(1) + "%";
+          if (onDone) onDone();
         }
       }
 
-      requestAnimationFrame(tick);
+      requestAnimationFrame(frame);
+    }
+
+    async function startLoginStage() {
+      showStage(stage2);
+      blockedAlert.textContent = "";
+      blockedAlert.classList.remove("visible");
+      btn.classList.remove("visible");
+      progressBar.style.width = "0%";
+      progressBar.style.backgroundColor = "var(--accent)";
+
+      const minTotalMs = Math.max(1500, Math.min(3000, Number(CONFIG.loginDurationMs) || 2000));
+      const maxTotalMs = Math.max(minTotalMs, Number(CONFIG.maxWaitMs) || 6000);
+      const startTime = performance.now();
+
+      const updateCountdown = () => {
+        const elapsed = performance.now() - startTime;
+        const remMin = Math.max(0, (minTotalMs - elapsed) / 1000);
+        const remMax = Math.max(0, (maxTotalMs - elapsed) / 1000);
+        timerSpan.textContent = remMin.toFixed(1);
+        if (!blockedAlert.classList.contains("visible")) {
+          statusDesc.innerHTML = `Tempo mínimo restante: <span id="timer-count">${remMin.toFixed(1)}</span>s (máx. ${remMax.toFixed(1)}s)`;
+        }
+      };
+      const countdownId = setInterval(updateCountdown, 100);
+      updateCountdown();
+
+      // Fase 1 (0% -> 75% devagar): avança lentamente até 75% ao longo de maxTotalMs enquanto aguarda o .txt
+      statusTitle.textContent = "Buscando destino...";
+      stepHint.textContent = "Carregando destino devagar até 75% (aguardando .txt)...";
+
+      let fetchFinished = false;
+      let fetchResult = { url: CONFIG.targetUrl, loaded: false };
+
+      fetchTargetFromTxt(maxTotalMs).then((res) => {
+        fetchResult = res;
+        resolvedTargetUrl = res.url;
+        fetchFinished = true;
+      });
+
+      const timedOut = await new Promise((resolve) => {
+        const phase1Start = performance.now();
+
+        function stepSlowTo75(now) {
+          const elapsed = now - phase1Start;
+
+          if (fetchFinished) {
+            resolve(false);
+            return;
+          }
+
+          if (elapsed >= maxTotalMs) {
+            progressBar.style.width = "75%";
+            resolve(true);
+            return;
+          }
+
+          // Avança devagar até 75% no ritmo do tempo máximo (6s)
+          const slowPct = Math.min(75, (elapsed / maxTotalMs) * 75);
+          progressBar.style.width = slowPct.toFixed(1) + "%";
+          requestAnimationFrame(stepSlowTo75);
+        }
+
+        requestAnimationFrame(stepSlowTo75);
+      });
+
+      if (timedOut || !fetchResult.loaded) {
+        clearInterval(countdownId);
+        progressBar.style.width = "75%";
+        showTxtTimeoutWarning();
+        return;
+      }
+
+      // Fase 2 (75% -> 100%): completa os 25% finais respeitando o tempo mínimo configurado
+      progressBar.style.width = "75%";
+      statusTitle.textContent = "Finalizando sessão...";
+      stepHint.textContent = "Completando tempo mínimo restante (75% a 100%)...";
+
+      const elapsedSoFar = performance.now() - startTime;
+      const remainingMinMs = Math.max(200, minTotalMs - elapsedSoFar);
+
+      animateProgress(75, 100, remainingMinMs, () => {
+        clearInterval(countdownId);
+        timerSpan.textContent = "0.0";
+        attemptAutoRedirect();
+      });
     }
 
     dogContinueBtn.addEventListener("click", () => {
@@ -662,10 +801,9 @@
     });
 
     btn.addEventListener("click", () => {
-      window.location.href = CONFIG.targetUrl;
+      window.location.href = resolvedTargetUrl;
     });
 
-    // Inicia com 100% na tela do cachorro (CONFIG.dogScreenChance = 1)
     initInitialStage();
   </script>
 </body>
