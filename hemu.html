@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checklist de Admissão — OSS HMTJ</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #0f766e;
+      --primary-light: #ccfbf1;
+      --border: #e5e7eb;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --radius: 12px;
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 48px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f766e, #0d9488);
+      color: #fff;
+      padding: 20px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .header-inner {
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    header h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      opacity: 0.9;
+    }
+
+    .progress-wrap {
+      margin-top: 12px;
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: #ffffff;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    main {
+      max-width: 820px;
+      margin: 16px auto 0;
+      padding: 0 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+    }
+
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
+      outline: 2px solid var(--primary-light);
+      border-color: var(--primary);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: #f3f4f6;
+    }
+
+    .btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+
+    .btn-danger:hover {
+      background: #fee2e2;
+    }
+
+    .doc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .doc-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      background: #fff;
+      transition: border-color 0.2s, background-color 0.2s;
+    }
+
+    .doc-item.done {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+
+    .doc-item.na {
+      background: #f9fafb;
+      opacity: 0.72;
+    }
+
+    .doc-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .doc-check {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .doc-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .doc-num {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .doc-title {
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .doc-item.done .doc-title {
+      text-decoration: line-through;
+      color: #166534;
+    }
+
+    .doc-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .doc-link {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 0.8rem;
+      color: var(--primary);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .doc-link:hover {
+      text-decoration: underline;
+    }
+
+    .doc-meta {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-select {
+      width: auto;
+      min-width: 150px;
+      font-size: 0.8rem;
+      padding: 5px 8px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .badge-req {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .badge-cond {
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+
+    .badge-warn {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .note-input {
+      font-size: 0.82rem;
+      padding: 6px 8px;
+      min-height: 36px;
+      resize: vertical;
+    }
+
+    .footer-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .small-muted {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <h1>Checklist de Admissão — OSS HMTJ</h1>
+      <p>Organizador de documentos (Ref.: PRS HMTJ 047) • Salvo automaticamente no navegador</p>
+      <div class="progress-wrap">
+        <div class="progress-info">
+          <span id="progress-text">0 de 0 documentos prontos</span>
+          <span id="progress-percent">0%</span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Dados do Candidato -->
+    <section class="card">
+      <div class="card-title">
+        <span>Dados do Cabeçalho / Ficha</span>
+        <button class="btn" id="toggle-profile-btn" type="button">Ocultar</button>
+      </div>
+      <div id="profile-fields" class="grid-2">
+        <div>
+          <label class="field-label" for="cand-nome">Nome Completo</label>
+          <input type="text" id="cand-nome" data-profile="nome" placeholder="Seu nome completo" />
+        </div>
+        <div>
+          <label class="field-label" for="cand-setor">Setor / Função</label>
+          <input type="text" id="cand-setor" data-profile="setor" placeholder="Ex: TI / Suporte" />
+        </div>
+        <div>
+          <label class="field-label" for="cand-tel">Telefones</label>
+          <input type="text" id="cand-tel" data-profile="telefones" placeholder="(62) 9..." />
+        </div>
+        <div>
+          <label class="field-label" for="cand-raca">Autodeclaração Raça/Etnia</label>
+          <select id="cand-raca" data-profile="raca">
+            <option value="">Selecione...</option>
+            <option value="Branca">Branca</option>
+            <option value="Preta">Preta</option>
+            <option value="Parda">Parda</option>
+            <option value="Amarela">Amarela</option>
+            <option value="Indígena">Indígena</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="cand-escala">Escala</label>
+          <select id="cand-escala" data-profile="escala">
+            <option value="">Selecione...</option>
+            <option value="Diarista 2ª a 6ª">Diarista 2ª a 6ª</option>
+            <option value="Diarista 2ª a Sábado">Diarista 2ª a Sábado</option>
+            <option value="12x36 Plantão Par">12x36 Plantão (Par)</option>
+            <option value="12x36 Plantão Ímpar">12x36 Plantão (Ímpar)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="cand-uniforme">Uniforme (Camisa / Calça / Calçado)</label>
+          <input type="text" id="cand-uniforme" data-profile="uniforme" placeholder="Ex: M / 40 / 41" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Filtros e Ferramentas -->
+    <section class="card">
+      <div class="toolbar">
+        <div class="filters" id="filter-buttons">
+          <button class="btn active" data-filter="all">Todos</button>
+          <button class="btn" data-filter="pending">Pendentes</button>
+          <button class="btn" data-filter="done">Prontos</button>
+          <button class="btn" data-filter="na">Não se aplica</button>
+        </div>
+        <div class="small-muted">
+          Ordem oficial de entrega (numerada abaixo)
+        </div>
+      </div>
+    </section>
+
+    <!-- Lista de Documentos -->
+    <section class="card">
+      <div class="card-title">
+        <span>Lista de Documentos (Entregar na ordem abaixo)</span>
+      </div>
+      <div class="doc-list" id="doc-list"></div>
+    </section>
+
+    <!-- Ações Extras -->
+    <section class="card">
+      <div class="footer-actions">
+        <button class="btn" id="export-btn" type="button">Exportar Resumo (Texto)</button>
+        <button class="btn btn-danger" id="reset-btn" type="button">Resetar Tudo</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "oss_hmtj_checklist_v1";
+
+    const DOCUMENTS = [
+      {
+        id: 1,
+        title: "Curriculum Vitae atualizado",
+        desc: "Versão mais recente do currículo impressa.",
+        type: "required"
+      },
+      {
+        id: 2,
+        title: "CTPS (Carteira de Trabalho e Previdência Social) original",
+        desc: "Apresentar documento físico original (ou verificar se aceitam digital no RH, levando a física se tiver).",
+        type: "required"
+      },
+      {
+        id: 3,
+        title: "Cópia das páginas de identificação e qualificação civil da CTPS",
+        desc: "Foto, verso e dados pessoais da carteira física.",
+        type: "required"
+      },
+      {
+        id: 4,
+        title: "Comprovante de inscrição no PIS/PASEP",
+        desc: "Cartão do Cidadão, declaração ou carta emitida pela Caixa Econômica Federal informando o número de inscrição no PIS, ou cópia da última rescisão contratual.",
+        type: "required"
+      },
+      {
+        id: 5,
+        title: "Cópia da Certidão de Nascimento ou Casamento e CPF do cônjuge",
+        desc: "Se casado(a), incluir o CPF do cônjuge.",
+        type: "required"
+      },
+      {
+        id: 6,
+        title: "Cópia frente e verso da Carteira de Identidade (RG)",
+        desc: "ATENÇÃO: Não serão aceitos outros documentos de identificação em substituição ao RG.",
+        type: "required",
+        warn: "Obrigatório RG"
+      },
+      {
+        id: 7,
+        title: "Cópia do Cartão Nacional de Saúde (SUS)",
+        desc: "Pode ser obtido ou consultado pelo app Meu SUS Digital.",
+        type: "required"
+      },
+      {
+        id: 8,
+        title: "Cópia do CPF + Comprovante de Situação Cadastral Regular",
+        desc: "Emitido no site da Receita Federal.",
+        link: "https://www.receita.fazenda.gov.br",
+        linkLabel: "Abrir site da Receita Federal",
+        type: "required"
+      },
+      {
+        id: 9,
+        title: "Cópia da Certidão de Antecedentes Criminais",
+        desc: "Emitida online pelo portal da Polícia Federal.",
+        link: "https://www.gov.br/pf/pt-br/assuntos/antecedentes-criminais",
+        linkLabel: "Emitir Antecedentes Criminais (PF)",
+        type: "required"
+      },
+      {
+        id: 10,
+        title: "Cópia do Título de Eleitor + Comprovante da última votação ou Certidão de Quitação Eleitoral",
+        desc: "Certidão de quitação pode ser emitida rapidamente no site do TSE ou app e-Título.",
+        type: "required"
+      },
+      {
+        id: 11,
+        title: "Certificado de Reservista",
+        desc: "Para candidatos do sexo masculino.",
+        type: "conditional"
+      },
+      {
+        id: 12,
+        title: "Cópia de comprovante de residência atualizado (mês corrente)",
+        desc: "Contendo CEP e em nome do candidato (água, energia, telefone, internet, TV por assinatura ou fatura de cartão). Se em nome de terceiros, anexar declaração do titular informando que você reside no endereço.",
+        type: "required"
+      },
+      {
+        id: 13,
+        title: "Cópia de duas contas bancárias em nome do candidato + chave PIX",
+        desc: "Conta corrente ou poupança (Caixa, BB, Nubank, Santander, etc.). NÃO serão aceitas contas Caixa Tem e Mercado Pago.",
+        type: "required",
+        warn: "Não aceita Caixa Tem / Mercado Pago"
+      },
+      {
+        id: 14,
+        title: "Cópia da Declaração de Escolaridade, Certificado de Conclusão ou Diploma",
+        desc: "Comprovante de formação exigida para o cargo.",
+        type: "required"
+      },
+      {
+        id: 15,
+        title: "Cópia do Título de Especialista ou Conclusão de Residência Médica",
+        desc: "Se aplicável ao cargo: duração mínima de 3 anos e registrado junto ao CRM.",
+        type: "conditional"
+      },
+      {
+        id: 16,
+        title: "Cópia da carteira profissional do respectivo Conselho de Classe",
+        desc: "Apenas se o cargo exigir registro em conselho.",
+        type: "conditional"
+      },
+      {
+        id: 17,
+        title: "Comprovante de anuidade vigente + Certidão de Regularidade/Nada Consta do Conselho",
+        desc: "Apenas se o cargo exigir registro em conselho de classe.",
+        type: "conditional"
+      },
+      {
+        id: 18,
+        title: "Duas cópias do cartão de vacinação",
+        desc: "Uma das cópias deverá ser entregue ao SESMT antes da realização do exame admissional.",
+        type: "required"
+      },
+      {
+        id: 19,
+        title: "Uma foto 3x4 recente",
+        desc: "Foto impressa padrão documento.",
+        type: "required"
+      },
+      {
+        id: 20,
+        title: "Dependentes até 14 anos (filhos, enteados ou menores tutelados)",
+        desc: "Certidão de Nascimento/documento de dependência, CPF + Situação Cadastral na Receita Federal, declaração/comprovante de frequência escolar e carteira de vacinação.",
+        type: "conditional"
+      },
+      {
+        id: 21,
+        title: "Dependentes de 15 a 24 anos",
+        desc: "Certidão de Nascimento/documento de dependência, CPF + Situação Cadastral na Receita Federal. Se maior de 21 e até 24 anos: comprovar matrícula em ensino superior ou escola técnica.",
+        type: "conditional"
+      },
+      {
+        id: 22,
+        title: "Relatório CNES",
+        desc: "Consulta de profissionais no Cadastro Nacional de Estabelecimentos de Saúde.",
+        link: "http://cnes.datasus.gov.br/pages/profissionais/consulta.jsp",
+        linkLabel: "Consultar no CNES (DATASUS)",
+        type: "required"
+      },
+      {
+        id: 23,
+        title: "Cópia do cartão de Vale Transporte",
+        desc: "Frente e verso (ou número do cartão).",
+        type: "conditional"
+      }
+    ];
+
+    const defaultState = {
+      profile: { nome: "", setor: "", telefones: "", raca: "", escala: "", uniforme: "" },
+      docs: {},
+      filter: "all"
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(defaultState);
+        const parsed = JSON.parse(raw);
+        return {
+          profile: { ...defaultState.profile, ...(parsed.profile || {}) },
+          docs: parsed.docs || {},
+          filter: parsed.filter || "all"
+        };
+      } catch {
+        return structuredClone(defaultState);
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    let state = loadState();
+
+    function getDocState(id) {
+      if (!state.docs[id]) {
+        state.docs[id] = { status: "pending", note: "" };
+      }
+      return state.docs[id];
+    }
+
+    function updateProgress() {
+      let totalApplicable = 0;
+      let doneCount = 0;
+
+      DOCUMENTS.forEach((doc) => {
+        const ds = getDocState(doc.id);
+        if (ds.status !== "na") {
+          totalApplicable++;
+          if (ds.status === "done") doneCount++;
+        }
+      });
+
+      const pct = totalApplicable > 0 ? Math.round((doneCount / totalApplicable) * 100) : 0;
+      document.getElementById("progress-text").textContent = `${doneCount} de ${totalApplicable} documentos prontos`;
+      document.getElementById("progress-percent").textContent = `${pct}%`;
+      document.getElementById("progress-fill").style.width = `${pct}%`;
+    }
+
+    function renderList() {
+      const container = document.getElementById("doc-list");
+      container.innerHTML = "";
+
+      const filtered = DOCUMENTS.filter((doc) => {
+        const status = getDocState(doc.id).status;
+        if (state.filter === "all") return true;
+        if (state.filter === "done") return status === "done";
+        if (state.filter === "na") return status === "na";
+        return status !== "done" && status !== "na";
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<p class="small-muted" style="text-align:center; padding: 16px 0;">Nenhum documento neste filtro.</p>`;
+        updateProgress();
+        return;
+      }
+
+      filtered.forEach((doc) => {
+        const ds = getDocState(doc.id);
+        const item = document.createElement("div");
+        item.className = `doc-item ${ds.status === "done" ? "done" : ""} ${ds.status === "na" ? "na" : ""}`;
+
+        const badgeType = doc.type === "required"
+          ? `<span class="badge badge-req">Obrigatório</span>`
+          : `<span class="badge badge-cond">Se aplicável</span>`;
+        const badgeWarn = doc.warn
+          ? `<span class="badge badge-warn">${doc.warn}</span>`
+          : "";
+        const linkHtml = doc.link
+          ? `<a class="doc-link" href="${doc.link}" target="_blank" rel="noopener noreferrer">↗ ${doc.linkLabel}</a>`
+          : "";
+
+        item.innerHTML = `
+          <div class="doc-header">
+            <input
+              type="checkbox"
+              class="doc-check"
+              ${ds.status === "done" ? "checked" : ""}
+              ${ds.status === "na" ? "disabled" : ""}
+              aria-label="Marcar ${doc.title} como pronto"
+            />
+            <div class="doc-content">
+              <div class="doc-num">Item #${doc.id}</div>
+              <div class="doc-title">${doc.title}</div>
+              <div class="doc-desc">${doc.desc}</div>
+              ${linkHtml}
+              <div class="doc-meta">
+                <div class="meta-row">
+                  <select class="status-select" aria-label="Status do documento ${doc.id}">
+                    <option value="pending" ${ds.status === "pending" ? "selected" : ""}>Pendente</option>
+                    <option value="searching" ${ds.status === "searching" ? "selected" : ""}>Buscando / Emitindo</option>
+                    <option value="copy" ${ds.status === "copy" ? "selected" : ""}>Falta Imprimir / Cópia</option>
+                    <option value="done" ${ds.status === "done" ? "selected" : ""}>Pronto / Na pasta</option>
+                    <option value="na" ${ds.status === "na" ? "selected" : ""}>Não se aplica</option>
+                  </select>
+                  ${badgeType}
+                  ${badgeWarn}
+                </div>
+                <textarea
+                  class="note-input"
+                  rows="1"
+                  placeholder="Providência / anotação (ex: pedir 2ª via, imprimir em papelaria, já salvo no Drive...)"
+                >${ds.note || ""}</textarea>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const checkbox = item.querySelector(".doc-check");
+        const select = item.querySelector(".status-select");
+        const note = item.querySelector(".note-input");
+
+        checkbox.addEventListener("change", () => {
+          ds.status = checkbox.checked ? "done" : "pending";
+          saveState();
+          renderList();
+        });
+
+        select.addEventListener("change", () => {
+          ds.status = select.value;
+          saveState();
+          renderList();
+        });
+
+        note.addEventListener("input", () => {
+          ds.note = note.value;
+          saveState();
+        });
+
+        container.appendChild(item);
+      });
+
+      updateProgress();
+    }
+
+    function initProfile() {
+      document.querySelectorAll("[data-profile]").forEach((el) => {
+        const key = el.getAttribute("data-profile");
+        el.value = state.profile[key] || "";
+        el.addEventListener("input", () => {
+          state.profile[key] = el.value;
+          saveState();
+        });
+      });
+
+      const toggleBtn = document.getElementById("toggle-profile-btn");
+      const fields = document.getElementById("profile-fields");
+      toggleBtn.addEventListener("click", () => {
+        const hidden = fields.style.display === "none";
+        fields.style.display = hidden ? "grid" : "none";
+        toggleBtn.textContent = hidden ? "Ocultar" : "Mostrar";
+      });
+    }
+
+    function initFilters() {
+      document.querySelectorAll("#filter-buttons .btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.filter === state.filter);
+        btn.addEventListener("click", () => {
+          state.filter = btn.dataset.filter;
+          document.querySelectorAll("#filter-buttons .btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          saveState();
+          renderList();
+        });
+      });
+    }
+
+    document.getElementById("export-btn").addEventListener("click", () => {
+      const statusLabels = {
+        pending: "PENDENTE",
+        searching: "BUSCANDO/EMITINDO",
+        copy: "FALTA IMPRIMIR/CÓPIA",
+        done: "PRONTO",
+        na: "NÃO SE APLICA"
+      };
+
+      const lines = [
+        "CHECKLIST DE ADMISSÃO — OSS HMTJ (PRS HMTJ 047)",
+        `Nome: ${state.profile.nome || "-"}`,
+        `Setor/Função: ${state.profile.setor || "-"}`,
+        `Escala: ${state.profile.escala || "-"}`,
+        "--------------------------------------------------"
+      ];
+
+      DOCUMENTS.forEach((doc) => {
+        const ds = getDocState(doc.id);
+        lines.push(`${doc.id}. [${statusLabels[ds.status]}] ${doc.title}`);
+        if (ds.note) lines.push(`   Obs: ${ds.note}`);
+      });
+
+      const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "checklist-admissao-hmtj.txt";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("reset-btn").addEventListener("click", () => {
+      if (confirm("Deseja realmente apagar todos os dados e desmarcar todos os documentos?")) {
+        localStorage.removeItem(STORAGE_KEY);
+        state = structuredClone(defaultState);
+        initProfile();
+        initFilters();
+        renderList();
+      }
+    });
+
+    initProfile();
+    initFilters();
+    renderList();
+  </script>
+</body>
+</html>
