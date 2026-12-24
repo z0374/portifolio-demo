@@ -2,114 +2,287 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>A Fuga do Flagra — Protótipo 30 Esquetes</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>A Fuga do Flagra — Menu &amp; Tela Cheia</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
-    body {
-      background: #12091b;
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      width: 100vw;
+      height: 100dvh;
+      overflow: hidden;
+      background: #0d0614;
       color: #fff;
       font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    #viewport {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
       display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, #25103b 0%, #0d0614 100%);
+    }
+
+    #game {
+      width: 100vw;
+      height: 100dvh;
+      object-fit: contain;
+      display: block;
+      cursor: pointer;
+    }
+
+    /* HUD superior flutuante */
+    .hud {
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top));
+      left: max(12px, env(safe-area-inset-left));
+      right: max(12px, env(safe-area-inset-right));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    .hud-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .pill {
+      background: rgba(24, 10, 38, 0.82);
+      backdrop-filter: blur(8px);
+      border: 1.5px solid rgba(255, 77, 141, 0.7);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    button.pill {
+      cursor: pointer;
+      color: #fff;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    button.pill:hover { background: rgba(74, 24, 112, 0.95); }
+    button.pill:active { transform: scale(0.96); }
+
+    /* Menu inicial sobre o canvas */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(11, 5, 19, 0.76);
+      backdrop-filter: blur(6px);
+      padding: 16px;
+    }
+    .overlay.hidden { display: none; }
+
+    .card {
+      width: min(460px, 92vw);
+      background: #1d0d2e;
+      border: 2px solid #ff4d8d;
+      border-radius: 18px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+    .card h1 { font-size: 26px; letter-spacing: 0.5px; margin-bottom: 6px; }
+    .card p { font-size: 14px; color: #e2c6ff; margin-bottom: 18px; line-height: 1.45; }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ff4d8d, #c91868);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 26px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(255, 77, 141, 0.38);
+    }
+    .btn-secondary {
+      background: #2f164a;
+      color: #fff;
+      border: 1.5px solid #ff4d8d;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Modal de Configurações */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(6, 3, 10, 0.72);
+      padding: 16px;
+    }
+    .modal-backdrop.hidden { display: none; }
+
+    .modal {
+      width: min(440px, 92vw);
+      background: #1b0c2b;
+      border: 2px solid #ff4d8d;
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 77, 141, 0.3);
+      padding-bottom: 10px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      color: #ebd6ff;
+      text-align: left;
+    }
+    .field-inline {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+    select, input[type="range"] {
+      width: 100%;
+      accent-color: #ff4d8d;
+    }
+    select {
+      background: #2d1547;
+      color: #fff;
+      border: 1.5px solid #ff4d8d;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+    }
+
+    /* Aviso de retrato em telas estreitas */
+    #rotatePrompt {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 100vh;
-      gap: 10px;
-      padding: 12px;
+      gap: 14px;
+      background: #12071d;
+      text-align: center;
+      padding: 24px;
     }
-    .hud {
-      width: 900px;
-      max-width: 96vw;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      font-size: 13px;
-      font-weight: 700;
+    @media (orientation: portrait) and (max-width: 900px) {
+      #rotatePrompt { display: flex; }
     }
-    .box {
-      background: #241236;
-      border: 1.5px solid #ff4d8d;
-      border-radius: 8px;
-      padding: 7px 11px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .stage-banner {
-      width: 900px;
-      max-width: 96vw;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: rgba(255, 77, 141, 0.14);
-      border: 1px solid rgba(255, 77, 141, 0.45);
-      border-radius: 8px;
-      padding: 6px 12px;
-      font-size: 13px;
-    }
-    .stage-banner strong { color: #ff85b3; }
-    #game {
-      width: 900px;
-      max-width: 96vw;
-      height: auto;
-      border-radius: 12px;
-      border: 3px solid #ff4d8d;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
-      cursor: pointer;
-      display: block;
-    }
-    .controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
-      color: #e2c6ff;
-    }
-    button, select {
-      background: #2c1542;
-      color: #fff;
-      border: 1.5px solid #ff4d8d;
-      border-radius: 7px;
-      padding: 5px 10px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    button:hover { background: #431e66; }
   </style>
 </head>
 <body>
 
-  <div class="hud">
-    <div class="box">🔥 Pontos: <span id="score">0</span></div>
-    <div class="box">🩲 Dignidade: <span id="lives">❤️❤️❤️</span></div>
-    <div class="box">🎬 Fase: <span id="stageNum">1/30</span></div>
-    <div class="box">🏆 Recorde: <span id="record">0</span></div>
+  <div id="rotatePrompt">
+    <div style="font-size: 46px;">📱↻</div>
+    <h2>Gire para o modo paisagem</h2>
+    <p style="color:#d6b8f5; max-width: 300px; font-size: 14px;">
+      Este jogo foi feito para tela horizontal cheia.
+    </p>
+    <button class="btn-primary" id="btnLockLandscape">Tentar travar paisagem</button>
   </div>
 
-  <div class="stage-banner">
-    <div><strong id="stageTitle">Fase 1 — Quarto da Amante</strong> · <span id="stageChaser">Esposa de rolo de massa</span></div>
-    <div id="stageProgress">Próx. esquete: 250 pts</div>
+  <div id="viewport">
+    <canvas id="game"></canvas>
   </div>
 
-  <canvas id="game" width="900" height="340"></canvas>
+  <!-- HUD superior com botão de Configurações -->
+  <header class="hud">
+    <div class="hud-group">
+      <div class="pill">🔥 <span id="hudScore">0</span></div>
+      <div class="pill">🩲 <span id="hudLives">❤️❤️❤️</span></div>
+      <div class="pill">🎬 <span id="hudStage">1/30</span></div>
+      <div class="pill">🏆 <span id="hudRecord">0</span></div>
+    </div>
+    <div class="hud-group">
+      <button class="pill" id="btnOpenSettings" type="button">⚙️ Configurações</button>
+    </div>
+  </header>
 
-  <div class="controls">
-    <span><strong>ESPAÇO / ↑ / Clique:</strong> Pular (2x)</span>
-    <span><strong>↓ / S:</strong> Deslizar</span>
-    <label>
-      Ir para esquete:
-      <select id="stageSelect"></select>
-    </label>
-    <button id="btnRestart">Reiniciar</button>
+  <!-- Menu Inicial / Game Over -->
+  <section class="overlay" id="menuOverlay">
+    <div class="card">
+      <div style="font-size: 36px; margin-bottom: 6px;">🏃💨😡</div>
+      <h1 id="menuTitle">A FUGA DO FLAGRA</h1>
+      <p id="menuSubtitle">
+        30 esquetes horizontais com perseguição e itens picantes. Espaço/↑/Toque pula (2x) e ↓/S desliza.
+      </p>
+      <div class="actions">
+        <button class="btn-primary" id="btnStart" type="button">▶ Iniciar</button>
+        <button class="btn-secondary" id="btnMenuSettings" type="button">⚙️ Configurações</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modal de Configurações -->
+  <div class="modal-backdrop hidden" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <strong>⚙️ Configurações</strong>
+        <button class="pill" id="btnCloseSettings" type="button">✕</button>
+      </div>
+
+      <label class="field">
+        Fase inicial (1–30)
+        <select id="cfgStage"></select>
+      </label>
+
+      <label class="field">
+        Velocidade base: <strong id="cfgSpeedLabel">6.2</strong>
+        <input type="range" id="cfgSpeed" min="4" max="11" step="0.2" value="6.2" />
+      </label>
+
+      <label class="field field-inline">
+        <span>Efeitos sonoros (Web Audio)</span>
+        <input type="checkbox" id="cfgSound" checked />
+      </label>
+
+      <div class="actions" style="justify-content: space-between; margin-top: 4px;">
+        <button class="btn-secondary" id="btnResetRecord" type="button">Zerar recorde</button>
+        <button class="btn-primary" id="btnApplyRestart" type="button">Aplicar e reiniciar</button>
+      </div>
+    </div>
   </div>
 
   <script>
     // =========================================================================
-    // src/data/stages.js — Catálogo das 30 esquetes
+    // src/data/stages.js
     // =========================================================================
     const STAGES = [
       { id: 1, name: "Quarto da Amante", chaser: "Esposa de rolo de massa", emojiChaser: "😡", sky: ["#2b1055", "#7597de"], ground: "#3b1d4a", quote: "Volta aqui com esse roupão!", obs: ["🩲", "🍳", "👠"], items: ["👙", "🧴", "⛓️"] },
@@ -145,47 +318,85 @@
     ];
 
     // =========================================================================
-    // src/core/engine.js — Loop, física e troca de esquetes
+    // src/utils/audio.js
     // =========================================================================
+    let audioCtx = null;
+    function beep(freq = 440, duration = 0.08, type = "sine") {
+      if (!cfg.sound) return;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.value = 0.08;
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    // =========================================================================
+    // src/core/engine.js
+    // =========================================================================
+    const LOGICAL_W = 960;
+    const LOGICAL_H = 420;
+    const GROUND_Y = 345;
+    const STAGE_STEP = 250;
+
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
 
-    const els = {
-      score: document.getElementById("score"),
-      lives: document.getElementById("lives"),
-      stageNum: document.getElementById("stageNum"),
-      record: document.getElementById("record"),
-      stageTitle: document.getElementById("stageTitle"),
-      stageChaser: document.getElementById("stageChaser"),
-      stageProgress: document.getElementById("stageProgress"),
-      stageSelect: document.getElementById("stageSelect"),
-      btnRestart: document.getElementById("btnRestart")
+    const ui = {
+      score: document.getElementById("hudScore"),
+      lives: document.getElementById("hudLives"),
+      stage: document.getElementById("hudStage"),
+      record: document.getElementById("hudRecord"),
+      overlay: document.getElementById("menuOverlay"),
+      menuTitle: document.getElementById("menuTitle"),
+      menuSubtitle: document.getElementById("menuSubtitle"),
+      btnStart: document.getElementById("btnStart"),
+      btnOpenSettings: document.getElementById("btnOpenSettings"),
+      btnMenuSettings: document.getElementById("btnMenuSettings"),
+      modal: document.getElementById("settingsModal"),
+      btnCloseSettings: document.getElementById("btnCloseSettings"),
+      btnApplyRestart: document.getElementById("btnApplyRestart"),
+      btnResetRecord: document.getElementById("btnResetRecord"),
+      cfgStage: document.getElementById("cfgStage"),
+      cfgSpeed: document.getElementById("cfgSpeed"),
+      cfgSpeedLabel: document.getElementById("cfgSpeedLabel"),
+      cfgSound: document.getElementById("cfgSound"),
+      btnLockLandscape: document.getElementById("btnLockLandscape")
     };
 
-    const STAGE_STEP = 250; // Pontos por esquete
-    const GROUND_Y = 278;
+    const cfg = {
+      startStage: 0,
+      baseSpeed: 6.2,
+      sound: true
+    };
 
     let record = Number(localStorage.getItem("fuga_30_record") || 0);
-    els.record.textContent = record;
+    ui.record.textContent = record;
 
-    // Popula seletor de fases para teste rápido
-    STAGES.forEach((st, i) => {
+    STAGES.forEach((st, idx) => {
       const opt = document.createElement("option");
-      opt.value = i;
+      opt.value = idx;
       opt.textContent = `${st.id}. ${st.name}`;
-      els.stageSelect.appendChild(opt);
+      ui.cfgStage.appendChild(opt);
     });
 
     const state = {
       running: false,
+      pausedByModal: false,
       gameOver: false,
       stageIndex: 0,
       score: 0,
       lives: 3,
-      speed: 6.2,
+      speed: cfg.baseSpeed,
       frame: 0,
       obsTimer: 55,
-      itemTimer: 120,
+      itemTimer: 115,
       bannerTimer: 0,
       slowTimer: 0,
       obstacles: [],
@@ -194,49 +405,58 @@
     };
 
     const player = {
-      x: 145,
-      y: GROUND_Y - 52,
-      w: 38,
-      h: 52,
-      normalH: 52,
-      duckH: 28,
+      x: 165,
+      y: GROUND_Y - 56,
+      w: 42,
+      h: 56,
+      normalH: 56,
+      duckH: 30,
       vy: 0,
-      gravity: 0.78,
-      jumpPower: -13.8,
+      gravity: 0.8,
+      jumpPower: -14.2,
       jumps: 0,
       maxJumps: 2,
       ducking: false,
       invuln: 0
     };
 
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = LOGICAL_W * dpr;
+      canvas.height = LOGICAL_H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
     function currentStage() {
       return STAGES[state.stageIndex];
     }
 
-    function applyStageUI() {
+    function syncHUD() {
       const st = currentStage();
-      els.stageNum.textContent = `${st.id}/30`;
-      els.stageTitle.textContent = `Fase ${st.id} — ${st.name}`;
-      els.stageChaser.textContent = `${st.emojiChaser} ${st.chaser}`;
-      els.stageSelect.value = state.stageIndex;
-      const nextAt = (state.stageIndex + 1) * STAGE_STEP;
-      els.stageProgress.textContent = state.stageIndex < 29
-        ? `Próx. esquete: ${nextAt} pts`
-        : "FINAL BOSS!";
+      const s = Math.floor(state.score);
+      ui.score.textContent = s;
+      ui.lives.textContent = "❤️".repeat(Math.max(0, state.lives)) || "💀";
+      ui.stage.textContent = `${st.id}/30`;
+      if (s > record) {
+        record = s;
+        localStorage.setItem("fuga_30_record", record);
+        ui.record.textContent = record;
+      }
     }
 
     function setStage(index, showBanner = true) {
       state.stageIndex = Math.max(0, Math.min(STAGES.length - 1, index));
       if (showBanner) state.bannerTimer = 135;
-      applyStageUI();
+      syncHUD();
     }
 
-    function resetGame(startStage = 0) {
+    function startRun(stageIdx = cfg.startStage) {
       state.running = true;
+      state.pausedByModal = false;
       state.gameOver = false;
-      state.score = startStage * STAGE_STEP;
+      state.score = stageIdx * STAGE_STEP;
       state.lives = 3;
-      state.speed = 6.2 + startStage * 0.12;
+      state.speed = cfg.baseSpeed + stageIdx * 0.12;
       state.frame = 0;
       state.obsTimer = 45;
       state.itemTimer = 110;
@@ -250,30 +470,35 @@
       player.jumps = 0;
       player.ducking = false;
       player.invuln = 0;
-      setStage(startStage, true);
-      updateHUD();
+      setStage(stageIdx, true);
+      ui.overlay.classList.add("hidden");
+      beep(580, 0.09, "triangle");
     }
 
-    function updateHUD() {
-      const s = Math.floor(state.score);
-      els.score.textContent = s;
-      els.lives.textContent = "❤️".repeat(Math.max(0, state.lives)) || "💀";
-      if (s > record) {
-        record = s;
-        localStorage.setItem("fuga_30_record", record);
-        els.record.textContent = record;
+    function openSettings() {
+      state.pausedByModal = state.running;
+      ui.cfgStage.value = cfg.startStage;
+      ui.cfgSpeed.value = cfg.baseSpeed;
+      ui.cfgSpeedLabel.textContent = cfg.baseSpeed.toFixed(1);
+      ui.cfgSound.checked = cfg.sound;
+      ui.modal.classList.remove("hidden");
+    }
+
+    function closeSettings() {
+      ui.modal.classList.add("hidden");
+      if (state.pausedByModal) {
+        state.running = true;
+        state.pausedByModal = false;
       }
     }
 
     function jump() {
-      if (!state.running) {
-        resetGame(Number(els.stageSelect.value) || 0);
-        return;
-      }
+      if (!ui.modal.classList.contains("hidden")) return;
+      if (!state.running) return;
       if (player.jumps < player.maxJumps) {
         player.vy = player.jumpPower;
         player.jumps++;
-        spawnFX(player.x + 12, player.y + player.h, "💨", 4);
+        beep(420 + player.jumps * 140, 0.07, "sine");
       }
     }
 
@@ -288,21 +513,20 @@
       }
     }
 
-    function spawnFX(x, y, text, life = 40) {
-      state.particles.push({ x, y, text, life, maxLife: life });
+    function spawnFX(x, y, text, life = 45) {
+      state.particles.push({ x, y, text, life });
     }
 
     function spawnObstacle() {
       const st = currentStage();
       const emoji = st.obs[Math.floor(Math.random() * st.obs.length)];
-      const aerial = Math.random() < 0.28; // Exige deslizar ou pulo alto
+      const aerial = Math.random() < 0.28;
       state.obstacles.push({
-        x: canvas.width + 30,
-        y: aerial ? GROUND_Y - 78 : GROUND_Y - 36,
-        w: 34,
-        h: 34,
-        emoji,
-        aerial
+        x: LOGICAL_W + 30,
+        y: aerial ? GROUND_Y - 86 : GROUND_Y - 38,
+        w: 36,
+        h: 36,
+        emoji
       });
     }
 
@@ -310,42 +534,39 @@
       const st = currentStage();
       const emoji = st.items[Math.floor(Math.random() * st.items.length)];
       state.items.push({
-        x: canvas.width + 30,
-        y: GROUND_Y - 48 - Math.random() * 80,
-        w: 30,
-        h: 30,
+        x: LOGICAL_W + 30,
+        y: GROUND_Y - 56 - Math.random() * 88,
+        w: 32,
+        h: 32,
         emoji
       });
     }
 
     function hits(a, b) {
       return (
-        a.x < b.x + b.w - 7 &&
-        a.x + a.w - 7 > b.x &&
-        a.y < b.y + b.h - 7 &&
-        a.y + a.h - 7 > b.y
+        a.x < b.x + b.w - 8 &&
+        a.x + a.w - 8 > b.x &&
+        a.y < b.y + b.h - 8 &&
+        a.y + a.h - 8 > b.y
       );
     }
 
     function update() {
       if (!state.running) return;
-
       state.frame++;
       if (state.bannerTimer > 0) state.bannerTimer--;
       if (state.slowTimer > 0) state.slowTimer--;
 
-      const effectiveSpeed = state.slowTimer > 0 ? state.speed * 0.65 : state.speed;
-      state.score += 0.16 * (effectiveSpeed / 6);
-      state.speed = Math.min(13.5, 6.2 + state.score * 0.0012);
+      const speed = state.slowTimer > 0 ? state.speed * 0.65 : state.speed;
+      state.score += 0.16 * (speed / 6);
+      state.speed = Math.min(14, cfg.baseSpeed + state.score * 0.0012);
 
-      // Troca automática de esquete
       const expectedStage = Math.min(29, Math.floor(state.score / STAGE_STEP));
       if (expectedStage !== state.stageIndex) {
         setStage(expectedStage, true);
-        spawnFX(player.x + 20, player.y - 25, "NOVA ESQUETE!", 65);
+        beep(760, 0.14, "triangle");
       }
 
-      // Física do jogador
       player.vy += player.gravity;
       player.y += player.vy;
       const floor = GROUND_Y - player.h;
@@ -356,41 +577,45 @@
       }
       if (player.invuln > 0) player.invuln--;
 
-      // Spawns
       if (--state.obsTimer <= 0) {
         spawnObstacle();
-        state.obsTimer = Math.max(38, 86 - effectiveSpeed * 2.5 + Math.random() * 38);
+        state.obsTimer = Math.max(36, 86 - speed * 2.4 + Math.random() * 38);
       }
       if (--state.itemTimer <= 0) {
         spawnItem();
-        state.itemTimer = 115 + Math.random() * 90;
+        state.itemTimer = 115 + Math.random() * 85;
       }
 
-      // Obstáculos
       for (let i = state.obstacles.length - 1; i >= 0; i--) {
         const o = state.obstacles[i];
-        o.x -= effectiveSpeed;
+        o.x -= speed;
         if (hits(player, o) && player.invuln === 0) {
           state.lives--;
           player.invuln = 55;
           state.slowTimer = 45;
+          beep(190, 0.18, "sawtooth");
           spawnFX(player.x, player.y - 12, "FLAGRA!", 50);
           state.obstacles.splice(i, 1);
           if (state.lives <= 0) {
+            const st = currentStage();
             state.running = false;
             state.gameOver = true;
+            ui.menuTitle.textContent = `FLAGRADO NA FASE ${st.id}!`;
+            ui.menuSubtitle.textContent = `"${st.quote}" — Pontuação: ${Math.floor(state.score)}`;
+            ui.btnStart.textContent = "↻ Jogar novamente";
+            ui.overlay.classList.remove("hidden");
           }
           continue;
         }
         if (o.x < -50) state.obstacles.splice(i, 1);
       }
 
-      // Itens
       for (let i = state.items.length - 1; i >= 0; i--) {
         const it = state.items[i];
-        it.x -= effectiveSpeed;
+        it.x -= speed;
         if (hits(player, it)) {
           state.score += 65;
+          beep(680, 0.08, "sine");
           if (state.lives < 3 && Math.random() < 0.45) {
             state.lives++;
             spawnFX(it.x, it.y, "+DIGNIDADE!", 45);
@@ -403,115 +628,83 @@
         if (it.x < -50) state.items.splice(i, 1);
       }
 
-      // Partículas/textos
       for (let i = state.particles.length - 1; i >= 0; i--) {
         const p = state.particles[i];
-        p.y -= 1.3;
-        p.life--;
-        if (p.life <= 0) state.particles.splice(i, 1);
+        p.y -= 1.4;
+        if (--p.life <= 0) state.particles.splice(i, 1);
       }
 
-      updateHUD();
+      syncHUD();
     }
 
     function draw() {
       const st = currentStage();
-
-      // Fundo da esquete
       const grad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
       grad.addColorStop(0, st.sky[0]);
       grad.addColorStop(1, st.sky[1]);
       ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, canvas.width, GROUND_Y);
+      ctx.fillRect(0, 0, LOGICAL_W, GROUND_Y);
 
-      // Chão
       ctx.fillStyle = st.ground;
-      ctx.fillRect(0, GROUND_Y, canvas.width, canvas.height - GROUND_Y);
+      ctx.fillRect(0, GROUND_Y, LOGICAL_W, LOGICAL_H - GROUND_Y);
 
-      // Linhas de movimento
-      ctx.fillStyle = "rgba(255,255,255,0.28)";
-      const offset = (state.frame * state.speed) % 90;
-      for (let x = -offset; x < canvas.width; x += 90) {
-        ctx.fillRect(x, GROUND_Y + 24, 48, 5);
+      ctx.fillStyle = "rgba(255,255,255,0.25)";
+      const offset = (state.frame * state.speed) % 100;
+      for (let x = -offset; x < LOGICAL_W; x += 100) {
+        ctx.fillRect(x, GROUND_Y + 30, 52, 6);
       }
 
-      // Perseguidora
-      const chaseBob = Math.sin(state.frame * 0.35) * 5;
-      ctx.font = "46px serif";
-      ctx.fillText(st.emojiChaser, 24, GROUND_Y - 12 + chaseBob);
+      const chaseBob = Math.sin(state.frame * 0.35) * 6;
+      ctx.font = "54px serif";
+      ctx.fillText(st.emojiChaser, 36, GROUND_Y - 12 + chaseBob);
 
-      // Jogador
       if (player.invuln % 8 < 4) {
         const runBob = player.jumps === 0 ? Math.sin(state.frame * 0.4) * 3 : 0;
-        ctx.font = player.ducking ? "32px serif" : "44px serif";
+        ctx.font = player.ducking ? "36px serif" : "50px serif";
         ctx.fillText(player.ducking ? "🤸" : "🏃", player.x, player.y + player.h - 2 + runBob);
       }
 
-      // Obstáculos e itens
       state.obstacles.forEach((o) => {
-        ctx.font = "34px serif";
+        ctx.font = "38px serif";
         ctx.fillText(o.emoji, o.x, o.y + o.h - 2);
       });
       state.items.forEach((it) => {
-        ctx.font = "30px serif";
+        ctx.font = "32px serif";
         ctx.fillText(it.emoji, it.x, it.y + it.h - 2);
       });
 
-      // Partículas
       state.particles.forEach((p) => {
-        ctx.font = "bold 16px sans-serif";
+        ctx.font = "bold 18px sans-serif";
         ctx.fillStyle = "#fff";
         ctx.fillText(p.text, p.x, p.y);
       });
 
-      // Banner de transição de esquete
       if (state.running && state.bannerTimer > 0) {
-        ctx.fillStyle = "rgba(18, 9, 27, 0.82)";
-        ctx.fillRect(150, 32, canvas.width - 300, 74);
+        ctx.fillStyle = "rgba(18, 9, 27, 0.84)";
+        ctx.fillRect(180, 58, LOGICAL_W - 360, 78);
         ctx.strokeStyle = "#ff4d8d";
         ctx.lineWidth = 2;
-        ctx.strokeRect(150, 32, canvas.width - 300, 74);
+        ctx.strokeRect(180, 58, LOGICAL_W - 360, 78);
 
         ctx.textAlign = "center";
         ctx.fillStyle = "#ff85b3";
-        ctx.font = "bold 20px sans-serif";
-        ctx.fillText(`ESQUETE ${st.id}/30: ${st.name.toUpperCase()}`, canvas.width / 2, 62);
+        ctx.font = "bold 21px sans-serif";
+        ctx.fillText(`ESQUETE ${st.id}/30: ${st.name.toUpperCase()}`, LOGICAL_W / 2, 90);
         ctx.fillStyle = "#fff";
-        ctx.font = "italic 15px sans-serif";
-        ctx.fillText(`"${st.quote}"`, canvas.width / 2, 90);
-        ctx.textAlign = "left";
-      }
-
-      // Tela inicial / Game Over
-      if (!state.running) {
-        ctx.fillStyle = "rgba(14, 7, 22, 0.78)";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.textAlign = "center";
-        ctx.fillStyle = "#fff";
-        ctx.font = "bold 32px sans-serif";
-        ctx.fillText(
-          state.gameOver ? `FLAGRADO NA FASE ${st.id}!` : "A FUGA DO FLAGRA — 30 ESQUETES",
-          canvas.width / 2,
-          canvas.height / 2 - 22
-        );
-        ctx.fillStyle = "#ff9ebb";
-        ctx.font = "17px sans-serif";
-        ctx.fillText(
-          state.gameOver
-            ? `"${st.quote}" — Clique ou aperte ESPAÇO para tentar de novo`
-            : "Clique ou aperte ESPAÇO para iniciar (use o seletor abaixo para testar qualquer fase)",
-          canvas.width / 2,
-          canvas.height / 2 + 18
-        );
+        ctx.font = "italic 16px sans-serif";
+        ctx.fillText(`"${st.quote}"`, LOGICAL_W / 2, 120);
         ctx.textAlign = "left";
       }
     }
 
     // Eventos
+    window.addEventListener("resize", resizeCanvas);
     window.addEventListener("keydown", (e) => {
+      if (e.code === "Escape") closeSettings();
       if (e.code === "Space" || e.code === "ArrowUp") {
         e.preventDefault();
-        jump();
+        if (!state.running && ui.modal.classList.contains("hidden")) startRun(cfg.startStage);
+        else jump();
       } else if (e.code === "ArrowDown" || e.code === "KeyS") {
         e.preventDefault();
         setDuck(true);
@@ -520,15 +713,44 @@
     window.addEventListener("keyup", (e) => {
       if (e.code === "ArrowDown" || e.code === "KeyS") setDuck(false);
     });
-    canvas.addEventListener("pointerdown", () => jump());
-    els.stageSelect.addEventListener("change", (e) => {
-      const idx = Number(e.target.value);
-      if (state.running) resetGame(idx);
-      else setStage(idx, false);
-    });
-    els.btnRestart.addEventListener("click", () => resetGame(Number(els.stageSelect.value) || 0));
 
-    applyStageUI();
+    canvas.addEventListener("pointerdown", () => jump());
+    ui.btnStart.addEventListener("click", () => startRun(cfg.startStage));
+    ui.btnOpenSettings.addEventListener("click", openSettings);
+    ui.btnMenuSettings.addEventListener("click", openSettings);
+    ui.btnCloseSettings.addEventListener("click", closeSettings);
+
+    ui.cfgSpeed.addEventListener("input", () => {
+      ui.cfgSpeedLabel.textContent = Number(ui.cfgSpeed.value).toFixed(1);
+    });
+
+    ui.btnResetRecord.addEventListener("click", () => {
+      record = 0;
+      localStorage.removeItem("fuga_30_record");
+      ui.record.textContent = "0";
+    });
+
+    ui.btnApplyRestart.addEventListener("click", () => {
+      cfg.startStage = Number(ui.cfgStage.value) || 0;
+      cfg.baseSpeed = Number(ui.cfgSpeed.value) || 6.2;
+      cfg.sound = ui.cfgSound.checked;
+      closeSettings();
+      startRun(cfg.startStage);
+    });
+
+    ui.btnLockLandscape.addEventListener("click", async () => {
+      try {
+        if (document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+        }
+        if (screen.orientation && screen.orientation.lock) {
+          await screen.orientation.lock("landscape");
+        }
+      } catch (_) {}
+    });
+
+    resizeCanvas();
+    setStage(0, false);
     (function loop() {
       update();
       draw();
