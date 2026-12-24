@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>A Fuga do Flagra — Fases (Início, Meio e Fim)</title>
+  <title>A Fuga do Flagra — Assets SVG &amp; Canvas</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
 
@@ -16,7 +16,6 @@
       font-family: system-ui, -apple-system, sans-serif;
     }
 
-    /* Container rotacionado dinamicamente pelo JS em modo retrato */
     #stage-shell {
       position: fixed;
       top: 50%;
@@ -165,7 +164,7 @@
         <div style="font-size: 34px; margin-bottom: 6px;">🏃💨😡</div>
         <h1 id="menuTitle">A FUGA DO FLAGRA</h1>
         <p id="menuSubtitle">
-          30 esquetes com início, meio e fim. Espaço/↑/Toque pula (2x) e ↓/S desliza.
+          30 esquetes com início, meio e fim, sprites SVG e parallax. Espaço/↑/Toque pula (2x) e ↓/S desliza.
         </p>
         <div class="actions">
           <button class="btn-primary" id="btnStart" type="button">▶ Iniciar</button>
@@ -206,10 +205,98 @@
 
   <script>
     // =========================================================================
-    // src/core/orientation.js — Rotação forçada da página via JS
+    // src/assets/sprites.js — Sprites SVG convertidos em Image para Canvas
+    // =========================================================================
+    function svgToImage(svg) {
+      const img = new Image();
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.trim());
+      return img;
+    }
+
+    const SPRITES = {
+      runnerRunA: svgToImage(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 72">
+          <circle cx="34" cy="14" r="9" fill="#ffd1b3"/>
+          <path d="M27 11c2-5 12-5 14 0-3-1-9-1-14 0z" fill="#2b193d"/>
+          <path d="M25 25h18l-3 18H27z" fill="#fff0f6" stroke="#ff4d8d" stroke-width="2"/>
+          <path d="M27 43h14l2 10H26z" fill="#ff4d8d"/>
+          <path d="M30 53l-12 14" stroke="#ffd1b3" stroke-width="6" stroke-linecap="round"/>
+          <path d="M38 53l13 10" stroke="#ffd1b3" stroke-width="6" stroke-linecap="round"/>
+          <path d="M27 29l-12 8" stroke="#ffd1b3" stroke-width="5" stroke-linecap="round"/>
+          <path d="M41 29l12-7" stroke="#ffd1b3" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+      `),
+      runnerRunB: svgToImage(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 72">
+          <circle cx="34" cy="14" r="9" fill="#ffd1b3"/>
+          <path d="M27 11c2-5 12-5 14 0-3-1-9-1-14 0z" fill="#2b193d"/>
+          <path d="M25 25h18l-3 18H27z" fill="#fff0f6" stroke="#ff4d8d" stroke-width="2"/>
+          <path d="M27 43h14l2 10H26z" fill="#ff4d8d"/>
+          <path d="M31 53l7 14" stroke="#ffd1b3" stroke-width="6" stroke-linecap="round"/>
+          <path d="M37 53l-14 9" stroke="#ffd1b3" stroke-width="6" stroke-linecap="round"/>
+          <path d="M27 29l13 7" stroke="#ffd1b3" stroke-width="5" stroke-linecap="round"/>
+          <path d="M40 29l-11-6" stroke="#ffd1b3" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+      `),
+      runnerSlide: svgToImage(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 76 42">
+          <circle cx="56" cy="20" r="8" fill="#ffd1b3"/>
+          <path d="M24 23h26l-4 11H26z" fill="#ff4d8d"/>
+          <path d="M8 33h24" stroke="#ffd1b3" stroke-width="6" stroke-linecap="round"/>
+          <path d="M48 25l14 7" stroke="#ffd1b3" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+      `),
+      chaser: svgToImage(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 76 76">
+          <circle cx="38" cy="18" r="10" fill="#ffccd5"/>
+          <path d="M26 17c0-11 24-11 24 0v14H26z" fill="#590d22"/>
+          <path d="M25 32h26l6 28H19z" fill="#c9184a"/>
+          <path d="M51 36l17-10" stroke="#ffccd5" stroke-width="6" stroke-linecap="round"/>
+          <rect x="62" y="13" width="12" height="10" rx="4" transform="rotate(-25 68 18)" fill="#adb5bd" stroke="#212529" stroke-width="2"/>
+          <path d="M31 60l-6 13M45 60l6 13" stroke="#ffccd5" stroke-width="6" stroke-linecap="round"/>
+        </svg>
+      `),
+      obsGround: svgToImage(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+          <polygon points="24,6 44,40 4,40" fill="#ffbe0b" stroke="#2b193d" stroke-width="3"/>
+          <rect x="21" y="18" width="6" height="13" rx="2" fill="#2b193d"/>
+          <circle cx="24" cy="35" r="3" fill="#2b193d"/>
+        </svg>
+      `),
+      obsAir: svgToImage(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 44">
+          <ellipse cx="26" cy="24" rx="18" ry="12" fill="#495057" stroke="#f8f9fa" stroke-width="2.5"/>
+          <rect x="42" y="20" width="11" height="8" rx="3" fill="#212529"/>
+          <path d="M12 10l4 5M26 7v6M40 10l-4 5" stroke="#ff4d8d" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      `),
+      itemLingerie: svgToImage(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+          <path d="M10 17c6 0 10 5 14 11 4-6 8-11 14-11-2 12-7 20-14 21-7-1-12-9-14-21z" fill="#ff4d8d" stroke="#fff0f6" stroke-width="2"/>
+        </svg>
+      `),
+      itemOil: svgToImage(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+          <rect x="19" y="6" width="10" height="8" rx="2" fill="#ffd166"/>
+          <rect x="14" y="14" width="20" height="28" rx="7" fill="#ff758f" stroke="#fff" stroke-width="2"/>
+          <circle cx="24" cy="28" r="5" fill="#fff0f6"/>
+        </svg>
+      `),
+      goalGate: svgToImage(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 160">
+          <rect x="4" y="0" width="7" height="160" fill="#ffd166"/>
+          <rect x="33" y="0" width="7" height="160" fill="#ffd166"/>
+          <rect x="4" y="12" width="36" height="24" rx="4" fill="#ff4d8d"/>
+          <path d="M10 18h6v6h-6zm12 0h6v6h-6zm-6 6h6v6h-6zm12 0h6v6h-6z" fill="#fff"/>
+        </svg>
+      `)
+    };
+
+    // =========================================================================
+    // src/core/orientation.js — Rotação forçada via JS
     // =========================================================================
     const shell = document.getElementById("stage-shell");
-    let manualQuarterTurn = 0; // 0 = automático, 90/-90 se usuário clicar em Paisagem
+    let manualQuarterTurn = 0;
 
     function applyLandscapeRotation() {
       const vw = window.innerWidth;
@@ -245,40 +332,40 @@
     // src/data/stages.js
     // =========================================================================
     const STAGES = [
-      { id: 1, name: "Quarto da Amante", chaser: "Esposa de rolo de massa", emojiChaser: "😡", sky: ["#2b1055", "#7597de"], ground: "#3b1d4a", quote: "Volta aqui com esse roupão!", obs: ["🩲", "🍳", "👠"], items: ["👙", "🧴", "⛓️"] },
-      { id: 2, name: "Cobertura do Síndico", chaser: "Síndica de taça e salto", emojiChaser: "🍷", sky: ["#1f2c5c", "#ff758c"], ground: "#2c3354", quote: "Multa por nudez na piscina!", obs: ["🍷", "📸", "👙"], items: ["🕶️", "🧴", "🍹"] },
-      { id: 3, name: "Lavanderia do Prédio", chaser: "Vizinha do 402 com ferro", emojiChaser: "🧺", sky: ["#283048", "#859398"], ground: "#39434f", quote: "Isso vai encolher na secadora!", obs: ["🧺", "🧦", "🧼"], items: ["👙", "☕", "🧣"] },
-      { id: 4, name: "Escada de Emergência", chaser: "Cunhada de guarda-chuva", emojiChaser: "☔", sky: ["#1c1c2c", "#5433ff"], ground: "#2a2740", quote: "Eu conto tudo pra mamãe!", obs: ["☔", "🪣", "🩲"], items: ["👕", "☕", "💋"] },
-      { id: 5, name: "Jardim do Condomínio", chaser: "Jardineira de mangueira", emojiChaser: "🌿", sky: ["#134e5e", "#71b280"], ground: "#234236", quote: "Jato de água pra esfriar!", obs: ["🌿", "🪴", "🗿"], items: ["🧴", "🍓", "👙"] },
-      { id: 6, name: "Garagem Subterrânea", chaser: "Motorista de SUV no farol", emojiChaser: "🚙", sky: ["#0f2027", "#2c5364"], ground: "#1f2933", quote: "Sai da frente do para-choque!", obs: ["🚧", "🛞", "🔦"], items: ["🧤", "☕", "💋"] },
-      { id: 7, name: "Padaria da Esquina", chaser: "Padeira com assadeira", emojiChaser: "🥐", sky: ["#4e2a1e", "#d48c70"], ground: "#3d231a", quote: "Pão quente não é desculpa!", obs: ["🥖", "🥧", "🩲"], items: ["🥐", "☕", "🍓"] },
-      { id: 8, name: "Salão de Beleza", chaser: "Cabeleireira no secador", emojiChaser: "💇‍♀️", sky: ["#4a154b", "#ff7eb3"], ground: "#36133a", quote: "Vou raspar esse topete!", obs: ["🪮", "🪞", "🧴"], items: ["💄", "💋", "👙"] },
-      { id: 9, name: "Farmácia 24h", chaser: "Farmacêutica de prancheta", emojiChaser: "🩺", sky: ["#143642", "#5bc0be"], ground: "#1d4452", quote: "Receita vencida, safado!", obs: ["🌡️", "📦", "🧴"], items: ["🔥", "☕", "💋"] },
-      { id: 10, name: "Praça do Coreto", chaser: "Ex de buquê espinhoso", emojiChaser: "🥀", sky: ["#3a1c71", "#d76d77"], ground: "#2e1a47", quote: "Devolve meu moletom!", obs: ["🌹", "🍾", "🕊️"], items: ["💌", "🍷", "👙"] },
-      { id: 11, name: "Motel Beira-Estrada", chaser: "Camareira de spray", emojiChaser: "🛎️", sky: ["#3d0c4a", "#ff2a85"], ground: "#290a33", quote: "Quarto 12 não tá pago!", obs: ["🪞", "🧊", "🛏️"], items: ["⛓️", "🧴", "💋"] },
-      { id: 12, name: "Pista de Dança VIP", chaser: "DJ mascarada no grave", emojiChaser: "🎧", sky: ["#160b2e", "#b5179e"], ground: "#241145", quote: "Sem pulseira, sem fuga!", obs: ["🔊", "🍹", "🔌"], items: ["✨", "☕", "👙"] },
-      { id: 13, name: "Camarim do Cabaré", chaser: "Vedete de leque gigante", emojiChaser: "🪶", sky: ["#4a0e2e", "#ff4d6d"], ground: "#330a20", quote: "Não pisa na barra do corset!", obs: ["💄", "👠", "🎭"], items: ["💋", "🥂", "👙"] },
-      { id: 14, name: "Banheiro da Balada", chaser: "Segurança de rádio", emojiChaser: "📻", sky: ["#102a43", "#486581"], ground: "#1b3652", quote: "Fila errada, camarada!", obs: ["🧻", "👠", "🪞"], items: ["🧴", "☕", "🕶️"] },
-      { id: 15, name: "Telhado de Fumantes", chaser: "Paparazzi de flash", emojiChaser: "📷", sky: ["#090d16", "#434343"], ground: "#1c2230", quote: "Sorri pra capa de amanhã!", obs: ["📸", "🔥", "🎥"], items: ["🕶️", "💋", "🧥"] },
-      { id: 16, name: "Bar de Karaokê", chaser: "Cantora do microfone", emojiChaser: "🎤", sky: ["#2b0938", "#f72585"], ground: "#210a2b", quote: "Você não esperou o refrão!", obs: ["🎤", "🍺", "🔌"], items: ["🥂", "☕", "💋"] },
-      { id: 17, name: "Sauna Mista", chaser: "Massagista de pedra", emojiChaser: "🧖‍♀️", sky: ["#4a2c2a", "#d9822b"], ground: "#36201e", quote: "Vapor não esconde tudo!", obs: ["🪨", "🩴", "🪣"], items: ["🧴", "🧖", "🍓"] },
-      { id: 18, name: "Vestiário da Academia", chaser: "Personal de apito", emojiChaser: "🏋️‍♀️", sky: ["#1b263b", "#e63946"], ground: "#27344a", quote: "Descanso acabou, frango!", obs: ["🏋️", "🎽", "⚽"], items: ["☕", "⚡", "👙"] },
-      { id: 19, name: "Estúdio Fotográfico", chaser: "Diretora de rebatedor", emojiChaser: "🎬", sky: ["#2d1b3d", "#f4a261"], ground: "#241630", quote: "Pose errada no take 4!", obs: ["💡", "⛓️", "🪑"], items: ["💋", "📸", "👙"] },
-      { id: 20, name: "Backstage do Desfile", chaser: "Estilista de alfinetes", emojiChaser: "✂️", sky: ["#3b0d2c", "#ff758f"], ground: "#29091e", quote: "Isso é alta-costura, não trapo!", obs: ["✂️", "👗", "👠"], items: ["👗", "💋", "🥂"] },
-      { id: 21, name: "Praia de Nudismo", chaser: "Salva-vidas de boia", emojiChaser: "🛟", sky: ["#0077b6", "#ffb703"], ground: "#c9a66b", quote: "Apitaço de vergonha!", obs: ["🛟", "🏖️", "🦀"], items: ["🕶️", "🧴", "🍹"] },
-      { id: 22, name: "Iate da Milionária", chaser: "Herdeira de taco", emojiChaser: "🏌️‍♀️", sky: ["#023e8a", "#90e0ef"], ground: "#4a3525", quote: "Hole-in-one no seu ego!", obs: ["⛳", "🥂", "🛟"], items: ["💎", "💋", "👙"] },
-      { id: 23, name: "Trem Noturno de Luxo", chaser: "Passageira da cabine 7", emojiChaser: "🚆", sky: ["#1d1128", "#9d4edd"], ground: "#3c1642", quote: "Puxaram o freio do romance!", obs: ["🧳", "🕯️", "🛒"], items: ["🍷", "💋", "⛓️"] },
-      { id: 24, name: "Museu de Arte Erótica", chaser: "Curadora de laser", emojiChaser: "🖼️", sky: ["#24192b", "#c77dff"], ground: "#3b2c47", quote: "Proibido tocar nas obras!", obs: ["🗿", "🔴", "🖼️"], items: ["✨", "☕", "👙"] },
-      { id: 25, name: "Cassino Neon", chaser: "Croupier de fichas", emojiChaser: "🎲", sky: ["#120024", "#ff006e"], ground: "#290442", quote: "All-in na fuga!", obs: ["🎲", "🃏", "🥃"], items: ["🍀", "🥂", "💋"] },
-      { id: 26, name: "Cinema Drive-In", chaser: "Namorada da pipoca", emojiChaser: "🍿", sky: ["#0d1b2a", "#e07a5f"], ground: "#262626", quote: "Perdemos o final do filme!", obs: ["🍿", "🥤", "📻"], items: ["🍫", "💋", "🧥"] },
-      { id: 27, name: "Festa à Fantasia", chaser: "Diabinha de tridente", emojiChaser: "😈", sky: ["#240046", "#ff5400"], ground: "#3c096c", quote: "O inferno te espera na esquina!", obs: ["🔱", "🎭", "🍾"], items: ["😈", "☕", "👙"] },
-      { id: 28, name: "Castelo Sedutor", chaser: "Condessa vampira", emojiChaser: "🧛‍♀️", sky: ["#1a001a", "#9b2226"], ground: "#2d0a1a", quote: "Sua dignidade é imortal!", obs: ["🕯️", "🍷", "⛓️"], items: ["🦇", "💋", "🍷"] },
-      { id: 29, name: "Estação Vênus-9", chaser: "Comandante alien", emojiChaser: "👽", sky: ["#0b092b", "#f72585"], ground: "#1f1847", quote: "Alvo detectado em órbita!", obs: ["🛸", "⚡", "📡"], items: ["🚀", "☕", "💋"] },
-      { id: 30, name: "O Altar do Flagra Final", chaser: "Noiva furiosa no véu", emojiChaser: "👰", sky: ["#370617", "#ff4d8d"], ground: "#4a1525", quote: "ELAS VIERAM TODAS JUNTO!", obs: ["💍", "🎂", "💐"], items: ["💖", "🥂", "👑"] }
+      { id: 1, name: "Quarto da Amante", chaser: "Esposa de rolo de massa", sky: ["#2b1055", "#7597de"], ground: "#3b1d4a", building: "#1e0d33", quote: "Volta aqui com esse roupão!", badge: "👙" },
+      { id: 2, name: "Cobertura do Síndico", chaser: "Síndica de taça e salto", sky: ["#1f2c5c", "#ff758c"], ground: "#2c3354", building: "#151d3b", quote: "Multa por nudez na piscina!", badge: "🍷" },
+      { id: 3, name: "Lavanderia do Prédio", chaser: "Vizinha do 402 com ferro", sky: ["#283048", "#859398"], ground: "#39434f", building: "#1c2233", quote: "Isso vai encolher na secadora!", badge: "🧺" },
+      { id: 4, name: "Escada de Emergência", chaser: "Cunhada de guarda-chuva", sky: ["#1c1c2c", "#5433ff"], ground: "#2a2740", building: "#141424", quote: "Eu conto tudo pra mamãe!", badge: "☔" },
+      { id: 5, name: "Jardim do Condomínio", chaser: "Jardineira de mangueira", sky: ["#134e5e", "#71b280"], ground: "#234236", building: "#0e3640", quote: "Jato de água pra esfriar!", badge: "🌿" },
+      { id: 6, name: "Garagem Subterrânea", chaser: "Motorista de SUV no farol", sky: ["#0f2027", "#2c5364"], ground: "#1f2933", building: "#0b171c", quote: "Sai da frente do para-choque!", badge: "🚙" },
+      { id: 7, name: "Padaria da Esquina", chaser: "Padeira com assadeira", sky: ["#4e2a1e", "#d48c70"], ground: "#3d231a", building: "#301911", quote: "Pão quente não é desculpa!", badge: "🥐" },
+      { id: 8, name: "Salão de Beleza", chaser: "Cabeleireira no secador", sky: ["#4a154b", "#ff7eb3"], ground: "#36133a", building: "#2b0b2c", quote: "Vou raspar esse topete!", badge: "💇‍♀️" },
+      { id: 9, name: "Farmácia 24h", chaser: "Farmacêutica de prancheta", sky: ["#143642", "#5bc0be"], ground: "#1d4452", building: "#0d252e", quote: "Receita vencida, safado!", badge: "🩺" },
+      { id: 10, name: "Praça do Coreto", chaser: "Ex de buquê espinhoso", sky: ["#3a1c71", "#d76d77"], ground: "#2e1a47", building: "#231238", quote: "Devolve meu moletom!", badge: "🥀" },
+      { id: 11, name: "Motel Beira-Estrada", chaser: "Camareira de spray", sky: ["#3d0c4a", "#ff2a85"], ground: "#290a33", building: "#210629", quote: "Quarto 12 não tá pago!", badge: "🛎️" },
+      { id: 12, name: "Pista de Dança VIP", chaser: "DJ mascarada no grave", sky: ["#160b2e", "#b5179e"], ground: "#241145", building: "#0f0721", quote: "Sem pulseira, sem fuga!", badge: "🎧" },
+      { id: 13, name: "Camarim do Cabaré", chaser: "Vedete de leque gigante", sky: ["#4a0e2e", "#ff4d6d"], ground: "#330a20", building: "#290719", quote: "Não pisa na barra do corset!", badge: "🪶" },
+      { id: 14, name: "Banheiro da Balada", chaser: "Segurança de rádio", sky: ["#102a43", "#486581"], ground: "#1b3652", building: "#0a1c2e", quote: "Fila errada, camarada!", badge: "📻" },
+      { id: 15, name: "Telhado de Fumantes", chaser: "Paparazzi de flash", sky: ["#090d16", "#434343"], ground: "#1c2230", building: "#06080f", quote: "Sorri pra capa de amanhã!", badge: "📷" },
+      { id: 16, name: "Bar de Karaokê", chaser: "Cantora do microfone", sky: ["#2b0938", "#f72585"], ground: "#210a2b", building: "#190421", quote: "Você não esperou o refrão!", badge: "🎤" },
+      { id: 17, name: "Sauna Mista", chaser: "Massagista de pedra", sky: ["#4a2c2a", "#d9822b"], ground: "#36201e", building: "#2e1a18", quote: "Vapor não esconde tudo!", badge: "🧖‍♀️" },
+      { id: 18, name: "Vestiário da Academia", chaser: "Personal de apito", sky: ["#1b263b", "#e63946"], ground: "#27344a", building: "#111926", quote: "Descanso acabou, frango!", badge: "🏋️‍♀️" },
+      { id: 19, name: "Estúdio Fotográfico", chaser: "Diretora de rebatedor", sky: ["#2d1b3d", "#f4a261"], ground: "#241630", building: "#1b0f26", quote: "Pose errada no take 4!", badge: "🎬" },
+      { id: 20, name: "Backstage do Desfile", chaser: "Estilista de alfinetes", sky: ["#3b0d2c", "#ff758f"], ground: "#29091e", building: "#24061a", quote: "Isso é alta-costura, não trapo!", badge: "✂️" },
+      { id: 21, name: "Praia de Nudismo", chaser: "Salva-vidas de boia", sky: ["#0077b6", "#ffb703"], ground: "#c9a66b", building: "#005280", quote: "Apitaço de vergonha!", badge: "🛟" },
+      { id: 22, name: "Iate da Milionária", chaser: "Herdeira de taco", sky: ["#023e8a", "#90e0ef"], ground: "#4a3525", building: "#012859", quote: "Hole-in-one no seu ego!", badge: "🏌️‍♀️" },
+      { id: 23, name: "Trem Noturno de Luxo", chaser: "Passageira da cabine 7", sky: ["#1d1128", "#9d4edd"], ground: "#3c1642", building: "#12091c", quote: "Puxaram o freio do romance!", badge: "🚆" },
+      { id: 24, name: "Museu de Arte Erótica", chaser: "Curadora de laser", sky: ["#24192b", "#c77dff"], ground: "#3b2c47", building: "#170f1c", quote: "Proibido tocar nas obras!", badge: "🖼️" },
+      { id: 25, name: "Cassino Neon", chaser: "Croupier de fichas", sky: ["#120024", "#ff006e"], ground: "#290442", building: "#090012", quote: "All-in na fuga!", badge: "🎲" },
+      { id: 26, name: "Cinema Drive-In", chaser: "Namorada da pipoca", sky: ["#0d1b2a", "#e07a5f"], ground: "#262626", building: "#07101a", quote: "Perdemos o final do filme!", badge: "🍿" },
+      { id: 27, name: "Festa à Fantasia", chaser: "Diabinha de tridente", sky: ["#240046", "#ff5400"], ground: "#3c096c", building: "#140026", quote: "O inferno te espera na esquina!", badge: "😈" },
+      { id: 28, name: "Castelo Sedutor", chaser: "Condessa vampira", sky: ["#1a001a", "#9b2226"], ground: "#2d0a1a", building: "#0f000f", quote: "Sua dignidade é imortal!", badge: "🧛‍♀️" },
+      { id: 29, name: "Estação Vênus-9", chaser: "Comandante alien", sky: ["#0b092b", "#f72585"], ground: "#1f1847", building: "#050417", quote: "Alvo detectado em órbita!", badge: "👽" },
+      { id: 30, name: "O Altar do Flagra Final", chaser: "Noiva furiosa no véu", sky: ["#370617", "#ff4d8d"], ground: "#4a1525", building: "#21020d", quote: "ELAS VIERAM TODAS JUNTO!", badge: "👰" }
     ];
 
     // =========================================================================
-    // src/core/engine.js — Início, Meio e Fim de cada fase
+    // src/core/engine.js
     // =========================================================================
     const LOGICAL_W = 960;
     const LOGICAL_H = 420;
@@ -312,13 +399,7 @@
       cfgSound: document.getElementById("cfgSound")
     };
 
-    const cfg = {
-      startStage: 0,
-      stageLength: 1800,
-      baseSpeed: 6.2,
-      sound: true
-    };
-
+    const cfg = { startStage: 0, stageLength: 1800, baseSpeed: 6.2, sound: true };
     let record = Number(localStorage.getItem("fuga_30_record") || 0);
     ui.record.textContent = record;
 
@@ -328,6 +409,13 @@
       opt.textContent = `${st.id}. ${st.name}`;
       ui.cfgStage.appendChild(opt);
     });
+
+    const buildings = Array.from({ length: 14 }, (_, i) => ({
+      x: i * 95,
+      w: 58 + (i % 3) * 24,
+      h: 75 + ((i * 37) % 115),
+      windows: (i % 2) + 2
+    }));
 
     let audioCtx = null;
     function beep(freq = 440, dur = 0.08, type = "sine") {
@@ -347,7 +435,7 @@
     }
 
     const state = {
-      mode: "menu", // menu | playing | stage_clear | game_over | victory
+      mode: "menu",
       pausedByModal: false,
       stageIndex: 0,
       stageDistance: 0,
@@ -365,12 +453,12 @@
     };
 
     const player = {
-      x: 165,
-      y: GROUND_Y - 56,
-      w: 42,
-      h: 56,
-      normalH: 56,
-      duckH: 30,
+      x: 175,
+      y: GROUND_Y - 62,
+      w: 48,
+      h: 62,
+      normalH: 62,
+      duckH: 34,
       vy: 0,
       gravity: 0.8,
       jumpPower: -14.2,
@@ -387,9 +475,7 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    function currentStage() {
-      return STAGES[state.stageIndex];
-    }
+    function currentStage() { return STAGES[state.stageIndex]; }
 
     function getPhaseSegment() {
       const p = state.stageDistance / cfg.stageLength;
@@ -467,29 +553,25 @@
     }
 
     function spawnObstacle() {
-      const st = currentStage();
       const seg = getPhaseSegment();
-      const emoji = st.obs[Math.floor(Math.random() * st.obs.length)];
-      const aerialChance = seg === "FIM" ? 0.42 : seg === "MEIO" ? 0.28 : 0.15;
-      const aerial = Math.random() < aerialChance;
+      const aerial = Math.random() < (seg === "FIM" ? 0.42 : seg === "MEIO" ? 0.28 : 0.15);
       state.obstacles.push({
         x: LOGICAL_W + 30,
-        y: aerial ? GROUND_Y - 86 : GROUND_Y - 38,
-        w: 36,
-        h: 36,
-        emoji
+        y: aerial ? GROUND_Y - 88 : GROUND_Y - 44,
+        w: aerial ? 52 : 44,
+        h: aerial ? 40 : 44,
+        aerial
       });
     }
 
     function spawnItem() {
-      const st = currentStage();
-      const emoji = st.items[Math.floor(Math.random() * st.items.length)];
+      const kind = Math.random() < 0.55 ? "lingerie" : "oil";
       state.items.push({
         x: LOGICAL_W + 30,
-        y: GROUND_Y - 56 - Math.random() * 88,
-        w: 32,
-        h: 32,
-        emoji
+        y: GROUND_Y - 62 - Math.random() * 88,
+        w: 40,
+        h: 40,
+        kind
       });
     }
 
@@ -515,7 +597,11 @@
       state.stageDistance += speed;
       state.totalScore += 0.15 * (speed / 6);
 
-      // Chegou ao fim da fase
+      buildings.forEach((b) => {
+        b.x -= speed * 0.35;
+        if (b.x + b.w < -40) b.x = LOGICAL_W + 40;
+      });
+
       if (state.stageDistance >= cfg.stageLength) {
         state.totalScore += 250;
         beep(820, 0.18, "triangle");
@@ -523,14 +609,14 @@
         if (state.stageIndex >= STAGES.length - 1) {
           state.mode = "victory";
           ui.menuTitle.textContent = "VOCÊ ESCAPOU DE TODAS AS 30!";
-          ui.menuSubtitle.textContent = `Pontuação final: ${Math.floor(state.totalScore)}. Zerou o flagra.`;
+          ui.menuSubtitle.textContent = `Pontuação final: ${Math.floor(state.totalScore)}.`;
           ui.btnStart.textContent = "↻ Jogar do início";
           ui.overlay.classList.remove("hidden");
         } else {
           state.mode = "stage_clear";
           const next = STAGES[state.stageIndex + 1];
           ui.menuTitle.textContent = `FASE ${currentStage().id} CONCLUÍDA!`;
-          ui.menuSubtitle.textContent = `Próximo: Fase ${next.id} — ${next.name} (${next.emojiChaser} ${next.chaser}).`;
+          ui.menuSubtitle.textContent = `Próximo: Fase ${next.id} — ${next.name} (${next.chaser}).`;
           ui.btnStart.textContent = `▶ Próxima fase (${next.id}/30)`;
           ui.overlay.classList.remove("hidden");
         }
@@ -577,7 +663,7 @@
           }
           continue;
         }
-        if (o.x < -50) state.obstacles.splice(i, 1);
+        if (o.x < -60) state.obstacles.splice(i, 1);
       }
 
       for (let i = state.items.length - 1; i >= 0; i--) {
@@ -595,7 +681,7 @@
           state.items.splice(i, 1);
           continue;
         }
-        if (it.x < -50) state.items.splice(i, 1);
+        if (it.x < -60) state.items.splice(i, 1);
       }
 
       for (let i = state.particles.length - 1; i >= 0; i--) {
@@ -615,44 +701,57 @@
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, LOGICAL_W, GROUND_Y);
 
-      // Marcador visual de chegada no trecho FIM
+      // Parallax de prédios SVG-like
+      buildings.forEach((b) => {
+        ctx.fillStyle = st.building;
+        ctx.fillRect(b.x, GROUND_Y - b.h, b.w, b.h);
+        ctx.fillStyle = "rgba(255, 224, 130, 0.25)";
+        for (let wy = GROUND_Y - b.h + 12; wy < GROUND_Y - 18; wy += 22) {
+          for (let wx = b.x + 10; wx < b.x + b.w - 14; wx += 18) {
+            ctx.fillRect(wx, wy, 8, 11);
+          }
+        }
+      });
+
+      // Portão de chegada no trecho FIM
       const ratio = state.stageDistance / cfg.stageLength;
       if (ratio > 0.85) {
         const goalX = LOGICAL_W - (1 - ratio) * 900;
-        ctx.fillStyle = "rgba(255, 77, 141, 0.35)";
-        ctx.fillRect(goalX, 0, 18, GROUND_Y);
-        ctx.fillStyle = "#fff";
-        ctx.font = "bold 14px sans-serif";
-        ctx.fillText("SAÍDA 🏁", goalX - 24, 95);
+        ctx.drawImage(SPRITES.goalGate, goalX, GROUND_Y - 156, 44, 156);
       }
 
       ctx.fillStyle = st.ground;
       ctx.fillRect(0, GROUND_Y, LOGICAL_W, LOGICAL_H - GROUND_Y);
 
-      ctx.fillStyle = "rgba(255,255,255,0.25)";
+      ctx.fillStyle = "rgba(255,255,255,0.28)";
       const offset = (state.frame * state.speed) % 100;
       for (let x = -offset; x < LOGICAL_W; x += 100) {
-        ctx.fillRect(x, GROUND_Y + 30, 52, 6);
+        ctx.fillRect(x, GROUND_Y + 30, 54, 6);
       }
 
+      // Perseguidora
       const chaseBob = Math.sin(state.frame * 0.35) * 6;
-      ctx.font = "54px serif";
-      ctx.fillText(st.emojiChaser, 36, GROUND_Y - 12 + chaseBob);
+      ctx.drawImage(SPRITES.chaser, 24, GROUND_Y - 76 + chaseBob, 76, 76);
 
+      // Jogador
       if (player.invuln % 8 < 4) {
-        const runBob = player.jumps === 0 ? Math.sin(state.frame * 0.4) * 3 : 0;
-        ctx.font = player.ducking ? "36px serif" : "50px serif";
-        ctx.fillText(player.ducking ? "🤸" : "🏃", player.x, player.y + player.h - 2 + runBob);
+        if (player.ducking) {
+          ctx.drawImage(SPRITES.runnerSlide, player.x - 10, player.y, 76, player.h);
+        } else {
+          const sprite = Math.floor(state.frame / 6) % 2 === 0 ? SPRITES.runnerRunA : SPRITES.runnerRunB;
+          const bob = player.jumps === 0 ? Math.sin(state.frame * 0.4) * 3 : 0;
+          ctx.drawImage(sprite, player.x, player.y + bob, player.w, player.h);
+        }
       }
 
       state.obstacles.forEach((o) => {
-        ctx.font = "38px serif";
-        ctx.fillText(o.emoji, o.x, o.y + o.h - 2);
+        ctx.drawImage(o.aerial ? SPRITES.obsAir : SPRITES.obsGround, o.x, o.y, o.w, o.h);
       });
+
       state.items.forEach((it) => {
-        ctx.font = "32px serif";
-        ctx.fillText(it.emoji, it.x, it.y + it.h - 2);
+        ctx.drawImage(it.kind === "lingerie" ? SPRITES.itemLingerie : SPRITES.itemOil, it.x, it.y, it.w, it.h);
       });
+
       state.particles.forEach((p) => {
         ctx.font = "bold 18px sans-serif";
         ctx.fillStyle = "#fff";
@@ -660,7 +759,7 @@
       });
 
       if (state.mode === "playing" && state.bannerTimer > 0) {
-        ctx.fillStyle = "rgba(18, 9, 27, 0.85)";
+        ctx.fillStyle = "rgba(18, 9, 27, 0.86)";
         ctx.fillRect(170, 58, LOGICAL_W - 340, 80);
         ctx.strokeStyle = "#ff4d8d";
         ctx.lineWidth = 2;
@@ -668,7 +767,7 @@
         ctx.textAlign = "center";
         ctx.fillStyle = "#ff85b3";
         ctx.font = "bold 20px sans-serif";
-        ctx.fillText(`FASE ${st.id}/30 — ${st.name.toUpperCase()}`, LOGICAL_W / 2, 90);
+        ctx.fillText(`${st.badge} FASE ${st.id}/30 — ${st.name.toUpperCase()}`, LOGICAL_W / 2, 90);
         ctx.fillStyle = "#fff";
         ctx.font = "italic 15px sans-serif";
         ctx.fillText(`"${st.quote}"`, LOGICAL_W / 2, 120);
@@ -696,7 +795,6 @@
       }
     }
 
-    // Eventos
     window.addEventListener("resize", applyLandscapeRotation);
     window.addEventListener("orientationchange", () => setTimeout(applyLandscapeRotation, 80));
 
@@ -704,11 +802,8 @@
       if (e.code === "Escape") closeSettings();
       if (e.code === "Space" || e.code === "ArrowUp") {
         e.preventDefault();
-        if (state.mode !== "playing" && ui.modal.classList.contains("hidden")) {
-          ui.btnStart.click();
-        } else {
-          jump();
-        }
+        if (state.mode !== "playing" && ui.modal.classList.contains("hidden")) ui.btnStart.click();
+        else jump();
       } else if (e.code === "ArrowDown" || e.code === "KeyS") {
         e.preventDefault();
         setDuck(true);
@@ -754,7 +849,6 @@
       startStage(cfg.startStage, true);
     });
 
-    // Inicialização
     applyLandscapeRotation();
     loadStage(0, true);
     (function loop() {
