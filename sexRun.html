@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Fuga do Flagra — Protótipo 30 Esquetes</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body {
+      background: #12091b;
+      color: #fff;
+      font-family: system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      gap: 10px;
+      padding: 12px;
+    }
+    .hud {
+      width: 900px;
+      max-width: 96vw;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .box {
+      background: #241236;
+      border: 1.5px solid #ff4d8d;
+      border-radius: 8px;
+      padding: 7px 11px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .stage-banner {
+      width: 900px;
+      max-width: 96vw;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 77, 141, 0.14);
+      border: 1px solid rgba(255, 77, 141, 0.45);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+    .stage-banner strong { color: #ff85b3; }
+    #game {
+      width: 900px;
+      max-width: 96vw;
+      height: auto;
+      border-radius: 12px;
+      border: 3px solid #ff4d8d;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65);
+      cursor: pointer;
+      display: block;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      color: #e2c6ff;
+    }
+    button, select {
+      background: #2c1542;
+      color: #fff;
+      border: 1.5px solid #ff4d8d;
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover { background: #431e66; }
+  </style>
+</head>
+<body>
+
+  <div class="hud">
+    <div class="box">🔥 Pontos: <span id="score">0</span></div>
+    <div class="box">🩲 Dignidade: <span id="lives">❤️❤️❤️</span></div>
+    <div class="box">🎬 Fase: <span id="stageNum">1/30</span></div>
+    <div class="box">🏆 Recorde: <span id="record">0</span></div>
+  </div>
+
+  <div class="stage-banner">
+    <div><strong id="stageTitle">Fase 1 — Quarto da Amante</strong> · <span id="stageChaser">Esposa de rolo de massa</span></div>
+    <div id="stageProgress">Próx. esquete: 250 pts</div>
+  </div>
+
+  <canvas id="game" width="900" height="340"></canvas>
+
+  <div class="controls">
+    <span><strong>ESPAÇO / ↑ / Clique:</strong> Pular (2x)</span>
+    <span><strong>↓ / S:</strong> Deslizar</span>
+    <label>
+      Ir para esquete:
+      <select id="stageSelect"></select>
+    </label>
+    <button id="btnRestart">Reiniciar</button>
+  </div>
+
+  <script>
+    // =========================================================================
+    // src/data/stages.js — Catálogo das 30 esquetes
+    // =========================================================================
+    const STAGES = [
+      { id: 1, name: "Quarto da Amante", chaser: "Esposa de rolo de massa", emojiChaser: "😡", sky: ["#2b1055", "#7597de"], ground: "#3b1d4a", quote: "Volta aqui com esse roupão!", obs: ["🩲", "🍳", "👠"], items: ["👙", "🧴", "⛓️"] },
+      { id: 2, name: "Cobertura do Síndico", chaser: "Síndica de taça e salto", emojiChaser: "🍷", sky: ["#1f2c5c", "#ff758c"], ground: "#2c3354", quote: "Multa por nudez na piscina!", obs: ["🍷", "📸", "👙"], items: ["🕶️", "🧴", "🍹"] },
+      { id: 3, name: "Lavanderia do Prédio", chaser: "Vizinha do 402 com ferro", emojiChaser: "🧺", sky: ["#283048", "#859398"], ground: "#39434f", quote: "Isso vai encolher na secadora!", obs: ["🧺", "🧦", "🧼"], items: ["👙", "☕", "🧣"] },
+      { id: 4, name: "Escada de Emergência", chaser: "Cunhada de guarda-chuva", emojiChaser: "☔", sky: ["#1c1c2c", "#5433ff"], ground: "#2a2740", quote: "Eu conto tudo pra mamãe!", obs: ["☔", "🪣", "🩲"], items: ["👕", "☕", "💋"] },
+      { id: 5, name: "Jardim do Condomínio", chaser: "Jardineira de mangueira", emojiChaser: "🌿", sky: ["#134e5e", "#71b280"], ground: "#234236", quote: "Jato de água pra esfriar!", obs: ["🌿", "🪴", "🗿"], items: ["🧴", "🍓", "👙"] },
+      { id: 6, name: "Garagem Subterrânea", chaser: "Motorista de SUV no farol", emojiChaser: "🚙", sky: ["#0f2027", "#2c5364"], ground: "#1f2933", quote: "Sai da frente do para-choque!", obs: ["🚧", "🛞", "🔦"], items: ["🧤", "☕", "💋"] },
+      { id: 7, name: "Padaria da Esquina", chaser: "Padeira com assadeira", emojiChaser: "🥐", sky: ["#4e2a1e", "#d48c70"], ground: "#3d231a", quote: "Pão quente não é desculpa!", obs: ["🥖", "🥧", "🩲"], items: ["🥐", "☕", "🍓"] },
+      { id: 8, name: "Salão de Beleza", chaser: "Cabeleireira no secador", emojiChaser: "💇‍♀️", sky: ["#4a154b", "#ff7eb3"], ground: "#36133a", quote: "Vou raspar esse topete!", obs: ["🪮", "🪞", "🧴"], items: ["💄", "💋", "👙"] },
+      { id: 9, name: "Farmácia 24h", chaser: "Farmacêutica de prancheta", emojiChaser: "🩺", sky: ["#143642", "#5bc0be"], ground: "#1d4452", quote: "Receita vencida, safado!", obs: ["🌡️", "📦", "🧴"], items: ["🔥", "☕", "💋"] },
+      { id: 10, name: "Praça do Coreto", chaser: "Ex de buquê espinhoso", emojiChaser: "🥀", sky: ["#3a1c71", "#d76d77"], ground: "#2e1a47", quote: "Devolve meu moletom!", obs: ["🌹", "🍾", "🕊️"], items: ["💌", "🍷", "👙"] },
+      { id: 11, name: "Motel Beira-Estrada", chaser: "Camareira de spray", emojiChaser: "🛎️", sky: ["#3d0c4a", "#ff2a85"], ground: "#290a33", quote: "Quarto 12 não tá pago!", obs: ["🪞", "🧊", "🛏️"], items: ["⛓️", "🧴", "💋"] },
+      { id: 12, name: "Pista de Dança VIP", chaser: "DJ mascarada no grave", emojiChaser: "🎧", sky: ["#160b2e", "#b5179e"], ground: "#241145", quote: "Sem pulseira, sem fuga!", obs: ["🔊", "🍹", "🔌"], items: ["✨", "☕", "👙"] },
+      { id: 13, name: "Camarim do Cabaré", chaser: "Vedete de leque gigante", emojiChaser: "🪶", sky: ["#4a0e2e", "#ff4d6d"], ground: "#330a20", quote: "Não pisa na barra do corset!", obs: ["💄", "👠", "🎭"], items: ["💋", "🥂", "👙"] },
+      { id: 14, name: "Banheiro da Balada", chaser: "Segurança de rádio", emojiChaser: "📻", sky: ["#102a43", "#486581"], ground: "#1b3652", quote: "Fila errada, camarada!", obs: ["🧻", "👠", "🪞"], items: ["🧴", "☕", "🕶️"] },
+      { id: 15, name: "Telhado de Fumantes", chaser: "Paparazzi de flash", emojiChaser: "📷", sky: ["#090d16", "#434343"], ground: "#1c2230", quote: "Sorri pra capa de amanhã!", obs: ["📸", "🔥", "🎥"], items: ["🕶️", "💋", "🧥"] },
+      { id: 16, name: "Bar de Karaokê", chaser: "Cantora do microfone", emojiChaser: "🎤", sky: ["#2b0938", "#f72585"], ground: "#210a2b", quote: "Você não esperou o refrão!", obs: ["🎤", "🍺", "🔌"], items: ["🥂", "☕", "💋"] },
+      { id: 17, name: "Sauna Mista", chaser: "Massagista de pedra", emojiChaser: "🧖‍♀️", sky: ["#4a2c2a", "#d9822b"], ground: "#36201e", quote: "Vapor não esconde tudo!", obs: ["🪨", "🩴", "🪣"], items: ["🧴", "🧖", "🍓"] },
+      { id: 18, name: "Vestiário da Academia", chaser: "Personal de apito", emojiChaser: "🏋️‍♀️", sky: ["#1b263b", "#e63946"], ground: "#27344a", quote: "Descanso acabou, frango!", obs: ["🏋️", "🎽", "⚽"], items: ["☕", "⚡", "👙"] },
+      { id: 19, name: "Estúdio Fotográfico", chaser: "Diretora de rebatedor", emojiChaser: "🎬", sky: ["#2d1b3d", "#f4a261"], ground: "#241630", quote: "Pose errada no take 4!", obs: ["💡", "⛓️", "🪑"], items: ["💋", "📸", "👙"] },
+      { id: 20, name: "Backstage do Desfile", chaser: "Estilista de alfinetes", emojiChaser: "✂️", sky: ["#3b0d2c", "#ff758f"], ground: "#29091e", quote: "Isso é alta-costura, não trapo!", obs: ["✂️", "👗", "👠"], items: ["👗", "💋", "🥂"] },
+      { id: 21, name: "Praia de Nudismo", chaser: "Salva-vidas de boia", emojiChaser: "🛟", sky: ["#0077b6", "#ffb703"], ground: "#c9a66b", quote: "Apitaço de vergonha!", obs: ["🛟", "🏖️", "🦀"], items: ["🕶️", "🧴", "🍹"] },
+      { id: 22, name: "Iate da Milionária", chaser: "Herdeira de taco", emojiChaser: "🏌️‍♀️", sky: ["#023e8a", "#90e0ef"], ground: "#4a3525", quote: "Hole-in-one no seu ego!", obs: ["⛳", "🥂", "🛟"], items: ["💎", "💋", "👙"] },
+      { id: 23, name: "Trem Noturno de Luxo", chaser: "Passageira da cabine 7", emojiChaser: "🚆", sky: ["#1d1128", "#9d4edd"], ground: "#3c1642", quote: "Puxaram o freio do romance!", obs: ["🧳", "🕯️", "🛒"], items: ["🍷", "💋", "⛓️"] },
+      { id: 24, name: "Museu de Arte Erótica", chaser: "Curadora de laser", emojiChaser: "🖼️", sky: ["#24192b", "#c77dff"], ground: "#3b2c47", quote: "Proibido tocar nas obras!", obs: ["🗿", "🔴", "🖼️"], items: ["✨", "☕", "👙"] },
+      { id: 25, name: "Cassino Neon", chaser: "Croupier de fichas", emojiChaser: "🎲", sky: ["#120024", "#ff006e"], ground: "#290442", quote: "All-in na fuga!", obs: ["🎲", "🃏", "🥃"], items: ["🍀", "🥂", "💋"] },
+      { id: 26, name: "Cinema Drive-In", chaser: "Namorada da pipoca", emojiChaser: "🍿", sky: ["#0d1b2a", "#e07a5f"], ground: "#262626", quote: "Perdemos o final do filme!", obs: ["🍿", "🥤", "📻"], items: ["🍫", "💋", "🧥"] },
+      { id: 27, name: "Festa à Fantasia", chaser: "Diabinha de tridente", emojiChaser: "😈", sky: ["#240046", "#ff5400"], ground: "#3c096c", quote: "O inferno te espera na esquina!", obs: ["🔱", "🎭", "🍾"], items: ["😈", "☕", "👙"] },
+      { id: 28, name: "Castelo Sedutor", chaser: "Condessa vampira", emojiChaser: "🧛‍♀️", sky: ["#1a001a", "#9b2226"], ground: "#2d0a1a", quote: "Sua dignidade é imortal!", obs: ["🕯️", "🍷", "⛓️"], items: ["🦇", "💋", "🍷"] },
+      { id: 29, name: "Estação Vênus-9", chaser: "Comandante alien", emojiChaser: "👽", sky: ["#0b092b", "#f72585"], ground: "#1f1847", quote: "Alvo detectado em órbita!", obs: ["🛸", "⚡", "📡"], items: ["🚀", "☕", "💋"] },
+      { id: 30, name: "O Altar do Flagra Final", chaser: "Noiva furiosa no véu", emojiChaser: "👰", sky: ["#370617", "#ff4d8d"], ground: "#4a1525", quote: "ELAS VIERAM TODAS JUNTO!", obs: ["💍", "🎂", "💐"], items: ["💖", "🥂", "👑"] }
+    ];
+
+    // =========================================================================
+    // src/core/engine.js — Loop, física e troca de esquetes
+    // =========================================================================
+    const canvas = document.getElementById("game");
+    const ctx = canvas.getContext("2d");
+
+    const els = {
+      score: document.getElementById("score"),
+      lives: document.getElementById("lives"),
+      stageNum: document.getElementById("stageNum"),
+      record: document.getElementById("record"),
+      stageTitle: document.getElementById("stageTitle"),
+      stageChaser: document.getElementById("stageChaser"),
+      stageProgress: document.getElementById("stageProgress"),
+      stageSelect: document.getElementById("stageSelect"),
+      btnRestart: document.getElementById("btnRestart")
+    };
+
+    const STAGE_STEP = 250; // Pontos por esquete
+    const GROUND_Y = 278;
+
+    let record = Number(localStorage.getItem("fuga_30_record") || 0);
+    els.record.textContent = record;
+
+    // Popula seletor de fases para teste rápido
+    STAGES.forEach((st, i) => {
+      const opt = document.createElement("option");
+      opt.value = i;
+      opt.textContent = `${st.id}. ${st.name}`;
+      els.stageSelect.appendChild(opt);
+    });
+
+    const state = {
+      running: false,
+      gameOver: false,
+      stageIndex: 0,
+      score: 0,
+      lives: 3,
+      speed: 6.2,
+      frame: 0,
+      obsTimer: 55,
+      itemTimer: 120,
+      bannerTimer: 0,
+      slowTimer: 0,
+      obstacles: [],
+      items: [],
+      particles: []
+    };
+
+    const player = {
+      x: 145,
+      y: GROUND_Y - 52,
+      w: 38,
+      h: 52,
+      normalH: 52,
+      duckH: 28,
+      vy: 0,
+      gravity: 0.78,
+      jumpPower: -13.8,
+      jumps: 0,
+      maxJumps: 2,
+      ducking: false,
+      invuln: 0
+    };
+
+    function currentStage() {
+      return STAGES[state.stageIndex];
+    }
+
+    function applyStageUI() {
+      const st = currentStage();
+      els.stageNum.textContent = `${st.id}/30`;
+      els.stageTitle.textContent = `Fase ${st.id} — ${st.name}`;
+      els.stageChaser.textContent = `${st.emojiChaser} ${st.chaser}`;
+      els.stageSelect.value = state.stageIndex;
+      const nextAt = (state.stageIndex + 1) * STAGE_STEP;
+      els.stageProgress.textContent = state.stageIndex < 29
+        ? `Próx. esquete: ${nextAt} pts`
+        : "FINAL BOSS!";
+    }
+
+    function setStage(index, showBanner = true) {
+      state.stageIndex = Math.max(0, Math.min(STAGES.length - 1, index));
+      if (showBanner) state.bannerTimer = 135;
+      applyStageUI();
+    }
+
+    function resetGame(startStage = 0) {
+      state.running = true;
+      state.gameOver = false;
+      state.score = startStage * STAGE_STEP;
+      state.lives = 3;
+      state.speed = 6.2 + startStage * 0.12;
+      state.frame = 0;
+      state.obsTimer = 45;
+      state.itemTimer = 110;
+      state.slowTimer = 0;
+      state.obstacles = [];
+      state.items = [];
+      state.particles = [];
+      player.y = GROUND_Y - player.normalH;
+      player.h = player.normalH;
+      player.vy = 0;
+      player.jumps = 0;
+      player.ducking = false;
+      player.invuln = 0;
+      setStage(startStage, true);
+      updateHUD();
+    }
+
+    function updateHUD() {
+      const s = Math.floor(state.score);
+      els.score.textContent = s;
+      els.lives.textContent = "❤️".repeat(Math.max(0, state.lives)) || "💀";
+      if (s > record) {
+        record = s;
+        localStorage.setItem("fuga_30_record", record);
+        els.record.textContent = record;
+      }
+    }
+
+    function jump() {
+      if (!state.running) {
+        resetGame(Number(els.stageSelect.value) || 0);
+        return;
+      }
+      if (player.jumps < player.maxJumps) {
+        player.vy = player.jumpPower;
+        player.jumps++;
+        spawnFX(player.x + 12, player.y + player.h, "💨", 4);
+      }
+    }
+
+    function setDuck(active) {
+      player.ducking = active;
+      if (active && player.y >= GROUND_Y - player.normalH - 2) {
+        player.h = player.duckH;
+        player.y = GROUND_Y - player.duckH;
+      } else if (!active && player.h !== player.normalH) {
+        player.h = player.normalH;
+        player.y = GROUND_Y - player.normalH;
+      }
+    }
+
+    function spawnFX(x, y, text, life = 40) {
+      state.particles.push({ x, y, text, life, maxLife: life });
+    }
+
+    function spawnObstacle() {
+      const st = currentStage();
+      const emoji = st.obs[Math.floor(Math.random() * st.obs.length)];
+      const aerial = Math.random() < 0.28; // Exige deslizar ou pulo alto
+      state.obstacles.push({
+        x: canvas.width + 30,
+        y: aerial ? GROUND_Y - 78 : GROUND_Y - 36,
+        w: 34,
+        h: 34,
+        emoji,
+        aerial
+      });
+    }
+
+    function spawnItem() {
+      const st = currentStage();
+      const emoji = st.items[Math.floor(Math.random() * st.items.length)];
+      state.items.push({
+        x: canvas.width + 30,
+        y: GROUND_Y - 48 - Math.random() * 80,
+        w: 30,
+        h: 30,
+        emoji
+      });
+    }
+
+    function hits(a, b) {
+      return (
+        a.x < b.x + b.w - 7 &&
+        a.x + a.w - 7 > b.x &&
+        a.y < b.y + b.h - 7 &&
+        a.y + a.h - 7 > b.y
+      );
+    }
+
+    function update() {
+      if (!state.running) return;
+
+      state.frame++;
+      if (state.bannerTimer > 0) state.bannerTimer--;
+      if (state.slowTimer > 0) state.slowTimer--;
+
+      const effectiveSpeed = state.slowTimer > 0 ? state.speed * 0.65 : state.speed;
+      state.score += 0.16 * (effectiveSpeed / 6);
+      state.speed = Math.min(13.5, 6.2 + state.score * 0.0012);
+
+      // Troca automática de esquete
+      const expectedStage = Math.min(29, Math.floor(state.score / STAGE_STEP));
+      if (expectedStage !== state.stageIndex) {
+        setStage(expectedStage, true);
+        spawnFX(player.x + 20, player.y - 25, "NOVA ESQUETE!", 65);
+      }
+
+      // Física do jogador
+      player.vy += player.gravity;
+      player.y += player.vy;
+      const floor = GROUND_Y - player.h;
+      if (player.y >= floor) {
+        player.y = floor;
+        player.vy = 0;
+        player.jumps = 0;
+      }
+      if (player.invuln > 0) player.invuln--;
+
+      // Spawns
+      if (--state.obsTimer <= 0) {
+        spawnObstacle();
+        state.obsTimer = Math.max(38, 86 - effectiveSpeed * 2.5 + Math.random() * 38);
+      }
+      if (--state.itemTimer <= 0) {
+        spawnItem();
+        state.itemTimer = 115 + Math.random() * 90;
+      }
+
+      // Obstáculos
+      for (let i = state.obstacles.length - 1; i >= 0; i--) {
+        const o = state.obstacles[i];
+        o.x -= effectiveSpeed;
+        if (hits(player, o) && player.invuln === 0) {
+          state.lives--;
+          player.invuln = 55;
+          state.slowTimer = 45;
+          spawnFX(player.x, player.y - 12, "FLAGRA!", 50);
+          state.obstacles.splice(i, 1);
+          if (state.lives <= 0) {
+            state.running = false;
+            state.gameOver = true;
+          }
+          continue;
+        }
+        if (o.x < -50) state.obstacles.splice(i, 1);
+      }
+
+      // Itens
+      for (let i = state.items.length - 1; i >= 0; i--) {
+        const it = state.items[i];
+        it.x -= effectiveSpeed;
+        if (hits(player, it)) {
+          state.score += 65;
+          if (state.lives < 3 && Math.random() < 0.45) {
+            state.lives++;
+            spawnFX(it.x, it.y, "+DIGNIDADE!", 45);
+          } else {
+            spawnFX(it.x, it.y, "+65 🔥", 40);
+          }
+          state.items.splice(i, 1);
+          continue;
+        }
+        if (it.x < -50) state.items.splice(i, 1);
+      }
+
+      // Partículas/textos
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const p = state.particles[i];
+        p.y -= 1.3;
+        p.life--;
+        if (p.life <= 0) state.particles.splice(i, 1);
+      }
+
+      updateHUD();
+    }
+
+    function draw() {
+      const st = currentStage();
+
+      // Fundo da esquete
+      const grad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+      grad.addColorStop(0, st.sky[0]);
+      grad.addColorStop(1, st.sky[1]);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, canvas.width, GROUND_Y);
+
+      // Chão
+      ctx.fillStyle = st.ground;
+      ctx.fillRect(0, GROUND_Y, canvas.width, canvas.height - GROUND_Y);
+
+      // Linhas de movimento
+      ctx.fillStyle = "rgba(255,255,255,0.28)";
+      const offset = (state.frame * state.speed) % 90;
+      for (let x = -offset; x < canvas.width; x += 90) {
+        ctx.fillRect(x, GROUND_Y + 24, 48, 5);
+      }
+
+      // Perseguidora
+      const chaseBob = Math.sin(state.frame * 0.35) * 5;
+      ctx.font = "46px serif";
+      ctx.fillText(st.emojiChaser, 24, GROUND_Y - 12 + chaseBob);
+
+      // Jogador
+      if (player.invuln % 8 < 4) {
+        const runBob = player.jumps === 0 ? Math.sin(state.frame * 0.4) * 3 : 0;
+        ctx.font = player.ducking ? "32px serif" : "44px serif";
+        ctx.fillText(player.ducking ? "🤸" : "🏃", player.x, player.y + player.h - 2 + runBob);
+      }
+
+      // Obstáculos e itens
+      state.obstacles.forEach((o) => {
+        ctx.font = "34px serif";
+        ctx.fillText(o.emoji, o.x, o.y + o.h - 2);
+      });
+      state.items.forEach((it) => {
+        ctx.font = "30px serif";
+        ctx.fillText(it.emoji, it.x, it.y + it.h - 2);
+      });
+
+      // Partículas
+      state.particles.forEach((p) => {
+        ctx.font = "bold 16px sans-serif";
+        ctx.fillStyle = "#fff";
+        ctx.fillText(p.text, p.x, p.y);
+      });
+
+      // Banner de transição de esquete
+      if (state.running && state.bannerTimer > 0) {
+        ctx.fillStyle = "rgba(18, 9, 27, 0.82)";
+        ctx.fillRect(150, 32, canvas.width - 300, 74);
+        ctx.strokeStyle = "#ff4d8d";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(150, 32, canvas.width - 300, 74);
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#ff85b3";
+        ctx.font = "bold 20px sans-serif";
+        ctx.fillText(`ESQUETE ${st.id}/30: ${st.name.toUpperCase()}`, canvas.width / 2, 62);
+        ctx.fillStyle = "#fff";
+        ctx.font = "italic 15px sans-serif";
+        ctx.fillText(`"${st.quote}"`, canvas.width / 2, 90);
+        ctx.textAlign = "left";
+      }
+
+      // Tela inicial / Game Over
+      if (!state.running) {
+        ctx.fillStyle = "rgba(14, 7, 22, 0.78)";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 32px sans-serif";
+        ctx.fillText(
+          state.gameOver ? `FLAGRADO NA FASE ${st.id}!` : "A FUGA DO FLAGRA — 30 ESQUETES",
+          canvas.width / 2,
+          canvas.height / 2 - 22
+        );
+        ctx.fillStyle = "#ff9ebb";
+        ctx.font = "17px sans-serif";
+        ctx.fillText(
+          state.gameOver
+            ? `"${st.quote}" — Clique ou aperte ESPAÇO para tentar de novo`
+            : "Clique ou aperte ESPAÇO para iniciar (use o seletor abaixo para testar qualquer fase)",
+          canvas.width / 2,
+          canvas.height / 2 + 18
+        );
+        ctx.textAlign = "left";
+      }
+    }
+
+    // Eventos
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space" || e.code === "ArrowUp") {
+        e.preventDefault();
+        jump();
+      } else if (e.code === "ArrowDown" || e.code === "KeyS") {
+        e.preventDefault();
+        setDuck(true);
+      }
+    });
+    window.addEventListener("keyup", (e) => {
+      if (e.code === "ArrowDown" || e.code === "KeyS") setDuck(false);
+    });
+    canvas.addEventListener("pointerdown", () => jump());
+    els.stageSelect.addEventListener("change", (e) => {
+      const idx = Number(e.target.value);
+      if (state.running) resetGame(idx);
+      else setStage(idx, false);
+    });
+    els.btnRestart.addEventListener("click", () => resetGame(Number(els.stageSelect.value) || 0));
+
+    applyStageUI();
+    (function loop() {
+      update();
+      draw();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
