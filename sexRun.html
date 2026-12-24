@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>A Fuga do Flagra — Menu &amp; Tela Cheia</title>
+  <title>A Fuga do Flagra — Fases (Início, Meio e Fim)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
 
@@ -11,35 +11,37 @@
       width: 100vw;
       height: 100dvh;
       overflow: hidden;
-      background: #0d0614;
+      background: #0a0411;
       color: #fff;
       font-family: system-ui, -apple-system, sans-serif;
     }
 
-    #viewport {
-      position: relative;
+    /* Container rotacionado dinamicamente pelo JS em modo retrato */
+    #stage-shell {
+      position: fixed;
+      top: 50%;
+      left: 50%;
       width: 100vw;
       height: 100dvh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      transform: translate(-50%, -50%);
+      transform-origin: center center;
+      overflow: hidden;
       background: radial-gradient(circle at center, #25103b 0%, #0d0614 100%);
     }
 
     #game {
-      width: 100vw;
-      height: 100dvh;
+      width: 100%;
+      height: 100%;
       object-fit: contain;
       display: block;
       cursor: pointer;
     }
 
-    /* HUD superior flutuante */
     .hud {
-      position: fixed;
-      top: max(10px, env(safe-area-inset-top));
-      left: max(12px, env(safe-area-inset-left));
-      right: max(12px, env(safe-area-inset-right));
+      position: absolute;
+      top: max(8px, env(safe-area-inset-top));
+      left: max(10px, env(safe-area-inset-left));
+      right: max(10px, env(safe-area-inset-right));
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -56,231 +58,189 @@
     }
 
     .pill {
-      background: rgba(24, 10, 38, 0.82);
+      background: rgba(24, 10, 38, 0.85);
       backdrop-filter: blur(8px);
-      border: 1.5px solid rgba(255, 77, 141, 0.7);
+      border: 1.5px solid rgba(255, 77, 141, 0.75);
       border-radius: 999px;
-      padding: 6px 12px;
+      padding: 5px 11px;
       font-size: 12px;
       font-weight: 700;
       display: flex;
       align-items: center;
       gap: 6px;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
-    }
-
-    button.pill {
-      cursor: pointer;
       color: #fff;
-      transition: transform 0.12s ease, background 0.15s ease;
     }
-    button.pill:hover { background: rgba(74, 24, 112, 0.95); }
-    button.pill:active { transform: scale(0.96); }
 
-    /* Menu inicial sobre o canvas */
-    .overlay {
-      position: fixed;
+    button.pill { cursor: pointer; }
+    button.pill:hover { background: rgba(74, 24, 112, 0.95); }
+
+    .overlay, .modal-backdrop {
+      position: absolute;
       inset: 0;
-      z-index: 20;
+      z-index: 25;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: rgba(11, 5, 19, 0.76);
+      background: rgba(11, 5, 19, 0.78);
       backdrop-filter: blur(6px);
-      padding: 16px;
+      padding: 14px;
     }
-    .overlay.hidden { display: none; }
+    .hidden { display: none !important; }
 
-    .card {
-      width: min(460px, 92vw);
-      background: #1d0d2e;
+    .card, .modal {
+      width: min(460px, 92%);
+      background: #1c0c2c;
       border: 2px solid #ff4d8d;
-      border-radius: 18px;
-      padding: 24px;
+      border-radius: 16px;
+      padding: 20px;
       text-align: center;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
     }
-    .card h1 { font-size: 26px; letter-spacing: 0.5px; margin-bottom: 6px; }
-    .card p { font-size: 14px; color: #e2c6ff; margin-bottom: 18px; line-height: 1.45; }
+    .card h1 { font-size: 24px; margin-bottom: 6px; }
+    .card p { font-size: 13px; color: #e4c8ff; margin-bottom: 16px; line-height: 1.45; }
 
-    .actions {
-      display: flex;
-      gap: 10px;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-
+    .actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
     .btn-primary {
       background: linear-gradient(135deg, #ff4d8d, #c91868);
       color: #fff;
       border: none;
-      border-radius: 12px;
-      padding: 12px 26px;
-      font-size: 16px;
+      border-radius: 11px;
+      padding: 11px 22px;
+      font-size: 15px;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: 0 8px 24px rgba(255, 77, 141, 0.38);
     }
     .btn-secondary {
       background: #2f164a;
       color: #fff;
       border: 1.5px solid #ff4d8d;
-      border-radius: 12px;
-      padding: 12px 18px;
-      font-size: 14px;
+      border-radius: 11px;
+      padding: 11px 16px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
     }
 
-    /* Modal de Configurações */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 30;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: rgba(6, 3, 10, 0.72);
-      padding: 16px;
-    }
-    .modal-backdrop.hidden { display: none; }
-
-    .modal {
-      width: min(440px, 92vw);
-      background: #1b0c2b;
-      border: 2px solid #ff4d8d;
-      border-radius: 16px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
+    .modal { display: flex; flex-direction: column; gap: 12px; text-align: left; }
     .modal-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       border-bottom: 1px solid rgba(255, 77, 141, 0.3);
-      padding-bottom: 10px;
+      padding-bottom: 8px;
     }
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 13px;
-      color: #ebd6ff;
-      text-align: left;
-    }
-    .field-inline {
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-    }
-    select, input[type="range"] {
-      width: 100%;
-      accent-color: #ff4d8d;
-    }
+    .field { display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: #ebd6ff; }
+    .field-inline { flex-direction: row; align-items: center; justify-content: space-between; }
+    select, input[type="range"] { width: 100%; accent-color: #ff4d8d; }
     select {
       background: #2d1547;
       color: #fff;
       border: 1.5px solid #ff4d8d;
       border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 13px;
-    }
-
-    /* Aviso de retrato em telas estreitas */
-    #rotatePrompt {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 14px;
-      background: #12071d;
-      text-align: center;
-      padding: 24px;
-    }
-    @media (orientation: portrait) and (max-width: 900px) {
-      #rotatePrompt { display: flex; }
+      padding: 7px 10px;
     }
   </style>
 </head>
 <body>
 
-  <div id="rotatePrompt">
-    <div style="font-size: 46px;">📱↻</div>
-    <h2>Gire para o modo paisagem</h2>
-    <p style="color:#d6b8f5; max-width: 300px; font-size: 14px;">
-      Este jogo foi feito para tela horizontal cheia.
-    </p>
-    <button class="btn-primary" id="btnLockLandscape">Tentar travar paisagem</button>
-  </div>
-
-  <div id="viewport">
+  <div id="stage-shell">
     <canvas id="game"></canvas>
-  </div>
 
-  <!-- HUD superior com botão de Configurações -->
-  <header class="hud">
-    <div class="hud-group">
-      <div class="pill">🔥 <span id="hudScore">0</span></div>
-      <div class="pill">🩲 <span id="hudLives">❤️❤️❤️</span></div>
-      <div class="pill">🎬 <span id="hudStage">1/30</span></div>
-      <div class="pill">🏆 <span id="hudRecord">0</span></div>
-    </div>
-    <div class="hud-group">
-      <button class="pill" id="btnOpenSettings" type="button">⚙️ Configurações</button>
-    </div>
-  </header>
-
-  <!-- Menu Inicial / Game Over -->
-  <section class="overlay" id="menuOverlay">
-    <div class="card">
-      <div style="font-size: 36px; margin-bottom: 6px;">🏃💨😡</div>
-      <h1 id="menuTitle">A FUGA DO FLAGRA</h1>
-      <p id="menuSubtitle">
-        30 esquetes horizontais com perseguição e itens picantes. Espaço/↑/Toque pula (2x) e ↓/S desliza.
-      </p>
-      <div class="actions">
-        <button class="btn-primary" id="btnStart" type="button">▶ Iniciar</button>
-        <button class="btn-secondary" id="btnMenuSettings" type="button">⚙️ Configurações</button>
+    <header class="hud">
+      <div class="hud-group">
+        <div class="pill">🎬 <span id="hudStage">1/30</span></div>
+        <div class="pill">📍 <span id="hudAct">INÍCIO</span></div>
+        <div class="pill">📏 <span id="hudPct">0%</span></div>
+        <div class="pill">🩲 <span id="hudLives">❤️❤️❤️</span></div>
+        <div class="pill">🏆 <span id="hudRecord">0</span></div>
       </div>
-    </div>
-  </section>
-
-  <!-- Modal de Configurações -->
-  <div class="modal-backdrop hidden" id="settingsModal">
-    <div class="modal">
-      <div class="modal-header">
-        <strong>⚙️ Configurações</strong>
-        <button class="pill" id="btnCloseSettings" type="button">✕</button>
+      <div class="hud-group">
+        <button class="pill" id="btnRotate" type="button">↻ Paisagem</button>
+        <button class="pill" id="btnOpenSettings" type="button">⚙️ Config</button>
       </div>
+    </header>
 
-      <label class="field">
-        Fase inicial (1–30)
-        <select id="cfgStage"></select>
-      </label>
+    <section class="overlay" id="menuOverlay">
+      <div class="card">
+        <div style="font-size: 34px; margin-bottom: 6px;">🏃💨😡</div>
+        <h1 id="menuTitle">A FUGA DO FLAGRA</h1>
+        <p id="menuSubtitle">
+          30 esquetes com início, meio e fim. Espaço/↑/Toque pula (2x) e ↓/S desliza.
+        </p>
+        <div class="actions">
+          <button class="btn-primary" id="btnStart" type="button">▶ Iniciar</button>
+          <button class="btn-secondary" id="btnMenuSettings" type="button">⚙️ Configurações</button>
+        </div>
+      </div>
+    </section>
 
-      <label class="field">
-        Velocidade base: <strong id="cfgSpeedLabel">6.2</strong>
-        <input type="range" id="cfgSpeed" min="4" max="11" step="0.2" value="6.2" />
-      </label>
-
-      <label class="field field-inline">
-        <span>Efeitos sonoros (Web Audio)</span>
-        <input type="checkbox" id="cfgSound" checked />
-      </label>
-
-      <div class="actions" style="justify-content: space-between; margin-top: 4px;">
-        <button class="btn-secondary" id="btnResetRecord" type="button">Zerar recorde</button>
-        <button class="btn-primary" id="btnApplyRestart" type="button">Aplicar e reiniciar</button>
+    <div class="modal-backdrop hidden" id="settingsModal">
+      <div class="modal">
+        <div class="modal-header">
+          <strong>⚙️ Configurações</strong>
+          <button class="pill" id="btnCloseSettings" type="button">✕</button>
+        </div>
+        <label class="field">
+          Fase inicial (1–30)
+          <select id="cfgStage"></select>
+        </label>
+        <label class="field">
+          Duração da fase (distância): <strong id="cfgLengthLabel">1800</strong>
+          <input type="range" id="cfgLength" min="900" max="3600" step="150" value="1800" />
+        </label>
+        <label class="field">
+          Velocidade base: <strong id="cfgSpeedLabel">6.2</strong>
+          <input type="range" id="cfgSpeed" min="4" max="11" step="0.2" value="6.2" />
+        </label>
+        <label class="field field-inline">
+          <span>Efeitos sonoros (Web Audio)</span>
+          <input type="checkbox" id="cfgSound" checked />
+        </label>
+        <div class="actions" style="justify-content: space-between; margin-top: 4px;">
+          <button class="btn-secondary" id="btnResetRecord" type="button">Zerar recorde</button>
+          <button class="btn-primary" id="btnApplyRestart" type="button">Aplicar e reiniciar</button>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
+    // =========================================================================
+    // src/core/orientation.js — Rotação forçada da página via JS
+    // =========================================================================
+    const shell = document.getElementById("stage-shell");
+    let manualQuarterTurn = 0; // 0 = automático, 90/-90 se usuário clicar em Paisagem
+
+    function applyLandscapeRotation() {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const isPortrait = vh > vw;
+
+      if (isPortrait) {
+        const angle = manualQuarterTurn || 90;
+        shell.style.width = `${vh}px`;
+        shell.style.height = `${vw}px`;
+        shell.style.transform = `translate(-50%, -50%) rotate(${angle}deg)`;
+      } else {
+        shell.style.width = `${vw}px`;
+        shell.style.height = `${vh}px`;
+        shell.style.transform = `translate(-50%, -50%) rotate(${manualQuarterTurn}deg)`;
+      }
+      resizeCanvas();
+    }
+
+    async function requestFullscreenLandscape() {
+      try {
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          await document.documentElement.requestFullscreen();
+        }
+        if (screen.orientation && screen.orientation.lock) {
+          await screen.orientation.lock("landscape");
+        }
+      } catch (_) {}
+      applyLandscapeRotation();
+    }
+
     // =========================================================================
     // src/data/stages.js
     // =========================================================================
@@ -318,45 +278,26 @@
     ];
 
     // =========================================================================
-    // src/utils/audio.js
-    // =========================================================================
-    let audioCtx = null;
-    function beep(freq = 440, duration = 0.08, type = "sine") {
-      if (!cfg.sound) return;
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return;
-      if (!audioCtx) audioCtx = new Ctx();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.value = freq;
-      gain.gain.value = 0.08;
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + duration);
-    }
-
-    // =========================================================================
-    // src/core/engine.js
+    // src/core/engine.js — Início, Meio e Fim de cada fase
     // =========================================================================
     const LOGICAL_W = 960;
     const LOGICAL_H = 420;
-    const GROUND_Y = 345;
-    const STAGE_STEP = 250;
+    const GROUND_Y = 346;
 
     const canvas = document.getElementById("game");
     const ctx = canvas.getContext("2d");
 
     const ui = {
-      score: document.getElementById("hudScore"),
-      lives: document.getElementById("hudLives"),
       stage: document.getElementById("hudStage"),
+      act: document.getElementById("hudAct"),
+      pct: document.getElementById("hudPct"),
+      lives: document.getElementById("hudLives"),
       record: document.getElementById("hudRecord"),
       overlay: document.getElementById("menuOverlay"),
       menuTitle: document.getElementById("menuTitle"),
       menuSubtitle: document.getElementById("menuSubtitle"),
       btnStart: document.getElementById("btnStart"),
+      btnRotate: document.getElementById("btnRotate"),
       btnOpenSettings: document.getElementById("btnOpenSettings"),
       btnMenuSettings: document.getElementById("btnMenuSettings"),
       modal: document.getElementById("settingsModal"),
@@ -364,14 +305,16 @@
       btnApplyRestart: document.getElementById("btnApplyRestart"),
       btnResetRecord: document.getElementById("btnResetRecord"),
       cfgStage: document.getElementById("cfgStage"),
+      cfgLength: document.getElementById("cfgLength"),
+      cfgLengthLabel: document.getElementById("cfgLengthLabel"),
       cfgSpeed: document.getElementById("cfgSpeed"),
       cfgSpeedLabel: document.getElementById("cfgSpeedLabel"),
-      cfgSound: document.getElementById("cfgSound"),
-      btnLockLandscape: document.getElementById("btnLockLandscape")
+      cfgSound: document.getElementById("cfgSound")
     };
 
     const cfg = {
       startStage: 0,
+      stageLength: 1800,
       baseSpeed: 6.2,
       sound: true
     };
@@ -386,16 +329,33 @@
       ui.cfgStage.appendChild(opt);
     });
 
+    let audioCtx = null;
+    function beep(freq = 440, dur = 0.08, type = "sine") {
+      if (!cfg.sound) return;
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.value = freq;
+      gain.gain.value = 0.08;
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + dur);
+    }
+
     const state = {
-      running: false,
+      mode: "menu", // menu | playing | stage_clear | game_over | victory
       pausedByModal: false,
-      gameOver: false,
       stageIndex: 0,
-      score: 0,
+      stageDistance: 0,
+      totalScore: 0,
       lives: 3,
       speed: cfg.baseSpeed,
       frame: 0,
-      obsTimer: 55,
+      obsTimer: 50,
       itemTimer: 115,
       bannerTimer: 0,
       slowTimer: 0,
@@ -431,12 +391,21 @@
       return STAGES[state.stageIndex];
     }
 
+    function getPhaseSegment() {
+      const p = state.stageDistance / cfg.stageLength;
+      if (p < 0.25) return "INÍCIO";
+      if (p < 0.82) return "MEIO";
+      return "FIM";
+    }
+
     function syncHUD() {
       const st = currentStage();
-      const s = Math.floor(state.score);
-      ui.score.textContent = s;
-      ui.lives.textContent = "❤️".repeat(Math.max(0, state.lives)) || "💀";
+      const pct = Math.min(100, Math.floor((state.stageDistance / cfg.stageLength) * 100));
       ui.stage.textContent = `${st.id}/30`;
+      ui.act.textContent = getPhaseSegment();
+      ui.pct.textContent = `${pct}%`;
+      ui.lives.textContent = "❤️".repeat(Math.max(0, state.lives)) || "💀";
+      const s = Math.floor(state.totalScore);
       if (s > record) {
         record = s;
         localStorage.setItem("fuga_30_record", record);
@@ -444,57 +413,37 @@
       }
     }
 
-    function setStage(index, showBanner = true) {
-      state.stageIndex = Math.max(0, Math.min(STAGES.length - 1, index));
-      if (showBanner) state.bannerTimer = 135;
-      syncHUD();
-    }
-
-    function startRun(stageIdx = cfg.startStage) {
-      state.running = true;
-      state.pausedByModal = false;
-      state.gameOver = false;
-      state.score = stageIdx * STAGE_STEP;
-      state.lives = 3;
-      state.speed = cfg.baseSpeed + stageIdx * 0.12;
-      state.frame = 0;
+    function loadStage(idx, resetScore = false) {
+      state.stageIndex = Math.max(0, Math.min(STAGES.length - 1, idx));
+      state.stageDistance = 0;
+      if (resetScore) state.totalScore = 0;
+      state.speed = cfg.baseSpeed + state.stageIndex * 0.12;
       state.obsTimer = 45;
       state.itemTimer = 110;
       state.slowTimer = 0;
       state.obstacles = [];
       state.items = [];
       state.particles = [];
+      state.bannerTimer = 135;
       player.y = GROUND_Y - player.normalH;
       player.h = player.normalH;
       player.vy = 0;
       player.jumps = 0;
       player.ducking = false;
       player.invuln = 0;
-      setStage(stageIdx, true);
+      syncHUD();
+    }
+
+    function startStage(idx = cfg.startStage, resetScore = true) {
+      loadStage(idx, resetScore);
+      state.lives = 3;
+      state.mode = "playing";
       ui.overlay.classList.add("hidden");
       beep(580, 0.09, "triangle");
     }
 
-    function openSettings() {
-      state.pausedByModal = state.running;
-      ui.cfgStage.value = cfg.startStage;
-      ui.cfgSpeed.value = cfg.baseSpeed;
-      ui.cfgSpeedLabel.textContent = cfg.baseSpeed.toFixed(1);
-      ui.cfgSound.checked = cfg.sound;
-      ui.modal.classList.remove("hidden");
-    }
-
-    function closeSettings() {
-      ui.modal.classList.add("hidden");
-      if (state.pausedByModal) {
-        state.running = true;
-        state.pausedByModal = false;
-      }
-    }
-
     function jump() {
-      if (!ui.modal.classList.contains("hidden")) return;
-      if (!state.running) return;
+      if (state.mode !== "playing" || !ui.modal.classList.contains("hidden")) return;
       if (player.jumps < player.maxJumps) {
         player.vy = player.jumpPower;
         player.jumps++;
@@ -519,8 +468,10 @@
 
     function spawnObstacle() {
       const st = currentStage();
+      const seg = getPhaseSegment();
       const emoji = st.obs[Math.floor(Math.random() * st.obs.length)];
-      const aerial = Math.random() < 0.28;
+      const aerialChance = seg === "FIM" ? 0.42 : seg === "MEIO" ? 0.28 : 0.15;
+      const aerial = Math.random() < aerialChance;
       state.obstacles.push({
         x: LOGICAL_W + 30,
         y: aerial ? GROUND_Y - 86 : GROUND_Y - 38,
@@ -552,19 +503,38 @@
     }
 
     function update() {
-      if (!state.running) return;
+      if (state.mode !== "playing") return;
       state.frame++;
       if (state.bannerTimer > 0) state.bannerTimer--;
       if (state.slowTimer > 0) state.slowTimer--;
 
-      const speed = state.slowTimer > 0 ? state.speed * 0.65 : state.speed;
-      state.score += 0.16 * (speed / 6);
-      state.speed = Math.min(14, cfg.baseSpeed + state.score * 0.0012);
+      const seg = getPhaseSegment();
+      const segMult = seg === "FIM" ? 1.16 : seg === "MEIO" ? 1.0 : 0.9;
+      const speed = (state.slowTimer > 0 ? state.speed * 0.65 : state.speed) * segMult;
 
-      const expectedStage = Math.min(29, Math.floor(state.score / STAGE_STEP));
-      if (expectedStage !== state.stageIndex) {
-        setStage(expectedStage, true);
-        beep(760, 0.14, "triangle");
+      state.stageDistance += speed;
+      state.totalScore += 0.15 * (speed / 6);
+
+      // Chegou ao fim da fase
+      if (state.stageDistance >= cfg.stageLength) {
+        state.totalScore += 250;
+        beep(820, 0.18, "triangle");
+        syncHUD();
+        if (state.stageIndex >= STAGES.length - 1) {
+          state.mode = "victory";
+          ui.menuTitle.textContent = "VOCÊ ESCAPOU DE TODAS AS 30!";
+          ui.menuSubtitle.textContent = `Pontuação final: ${Math.floor(state.totalScore)}. Zerou o flagra.`;
+          ui.btnStart.textContent = "↻ Jogar do início";
+          ui.overlay.classList.remove("hidden");
+        } else {
+          state.mode = "stage_clear";
+          const next = STAGES[state.stageIndex + 1];
+          ui.menuTitle.textContent = `FASE ${currentStage().id} CONCLUÍDA!`;
+          ui.menuSubtitle.textContent = `Próximo: Fase ${next.id} — ${next.name} (${next.emojiChaser} ${next.chaser}).`;
+          ui.btnStart.textContent = `▶ Próxima fase (${next.id}/30)`;
+          ui.overlay.classList.remove("hidden");
+        }
+        return;
       }
 
       player.vy += player.gravity;
@@ -577,9 +547,10 @@
       }
       if (player.invuln > 0) player.invuln--;
 
+      const spawnGap = seg === "FIM" ? 0.78 : 1.0;
       if (--state.obsTimer <= 0) {
         spawnObstacle();
-        state.obsTimer = Math.max(36, 86 - speed * 2.4 + Math.random() * 38);
+        state.obsTimer = Math.max(30, (86 - speed * 2.3 + Math.random() * 34) * spawnGap);
       }
       if (--state.itemTimer <= 0) {
         spawnItem();
@@ -598,11 +569,10 @@
           state.obstacles.splice(i, 1);
           if (state.lives <= 0) {
             const st = currentStage();
-            state.running = false;
-            state.gameOver = true;
+            state.mode = "game_over";
             ui.menuTitle.textContent = `FLAGRADO NA FASE ${st.id}!`;
-            ui.menuSubtitle.textContent = `"${st.quote}" — Pontuação: ${Math.floor(state.score)}`;
-            ui.btnStart.textContent = "↻ Jogar novamente";
+            ui.menuSubtitle.textContent = `"${st.quote}" — Pontos: ${Math.floor(state.totalScore)}`;
+            ui.btnStart.textContent = "↻ Repetir fase";
             ui.overlay.classList.remove("hidden");
           }
           continue;
@@ -614,13 +584,13 @@
         const it = state.items[i];
         it.x -= speed;
         if (hits(player, it)) {
-          state.score += 65;
+          state.totalScore += 75;
           beep(680, 0.08, "sine");
           if (state.lives < 3 && Math.random() < 0.45) {
             state.lives++;
             spawnFX(it.x, it.y, "+DIGNIDADE!", 45);
           } else {
-            spawnFX(it.x, it.y, "+65 🔥", 40);
+            spawnFX(it.x, it.y, "+75 🔥", 40);
           }
           state.items.splice(i, 1);
           continue;
@@ -644,6 +614,17 @@
       grad.addColorStop(1, st.sky[1]);
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, LOGICAL_W, GROUND_Y);
+
+      // Marcador visual de chegada no trecho FIM
+      const ratio = state.stageDistance / cfg.stageLength;
+      if (ratio > 0.85) {
+        const goalX = LOGICAL_W - (1 - ratio) * 900;
+        ctx.fillStyle = "rgba(255, 77, 141, 0.35)";
+        ctx.fillRect(goalX, 0, 18, GROUND_Y);
+        ctx.fillStyle = "#fff";
+        ctx.font = "bold 14px sans-serif";
+        ctx.fillText("SAÍDA 🏁", goalX - 24, 95);
+      }
 
       ctx.fillStyle = st.ground;
       ctx.fillRect(0, GROUND_Y, LOGICAL_W, LOGICAL_H - GROUND_Y);
@@ -672,39 +653,62 @@
         ctx.font = "32px serif";
         ctx.fillText(it.emoji, it.x, it.y + it.h - 2);
       });
-
       state.particles.forEach((p) => {
         ctx.font = "bold 18px sans-serif";
         ctx.fillStyle = "#fff";
         ctx.fillText(p.text, p.x, p.y);
       });
 
-      if (state.running && state.bannerTimer > 0) {
-        ctx.fillStyle = "rgba(18, 9, 27, 0.84)";
-        ctx.fillRect(180, 58, LOGICAL_W - 360, 78);
+      if (state.mode === "playing" && state.bannerTimer > 0) {
+        ctx.fillStyle = "rgba(18, 9, 27, 0.85)";
+        ctx.fillRect(170, 58, LOGICAL_W - 340, 80);
         ctx.strokeStyle = "#ff4d8d";
         ctx.lineWidth = 2;
-        ctx.strokeRect(180, 58, LOGICAL_W - 360, 78);
-
+        ctx.strokeRect(170, 58, LOGICAL_W - 340, 80);
         ctx.textAlign = "center";
         ctx.fillStyle = "#ff85b3";
-        ctx.font = "bold 21px sans-serif";
-        ctx.fillText(`ESQUETE ${st.id}/30: ${st.name.toUpperCase()}`, LOGICAL_W / 2, 90);
+        ctx.font = "bold 20px sans-serif";
+        ctx.fillText(`FASE ${st.id}/30 — ${st.name.toUpperCase()}`, LOGICAL_W / 2, 90);
         ctx.fillStyle = "#fff";
-        ctx.font = "italic 16px sans-serif";
+        ctx.font = "italic 15px sans-serif";
         ctx.fillText(`"${st.quote}"`, LOGICAL_W / 2, 120);
         ctx.textAlign = "left";
       }
     }
 
+    function openSettings() {
+      state.pausedByModal = state.mode === "playing";
+      if (state.pausedByModal) state.mode = "paused";
+      ui.cfgStage.value = cfg.startStage;
+      ui.cfgLength.value = cfg.stageLength;
+      ui.cfgLengthLabel.textContent = cfg.stageLength;
+      ui.cfgSpeed.value = cfg.baseSpeed;
+      ui.cfgSpeedLabel.textContent = cfg.baseSpeed.toFixed(1);
+      ui.cfgSound.checked = cfg.sound;
+      ui.modal.classList.remove("hidden");
+    }
+
+    function closeSettings() {
+      ui.modal.classList.add("hidden");
+      if (state.pausedByModal) {
+        state.mode = "playing";
+        state.pausedByModal = false;
+      }
+    }
+
     // Eventos
-    window.addEventListener("resize", resizeCanvas);
+    window.addEventListener("resize", applyLandscapeRotation);
+    window.addEventListener("orientationchange", () => setTimeout(applyLandscapeRotation, 80));
+
     window.addEventListener("keydown", (e) => {
       if (e.code === "Escape") closeSettings();
       if (e.code === "Space" || e.code === "ArrowUp") {
         e.preventDefault();
-        if (!state.running && ui.modal.classList.contains("hidden")) startRun(cfg.startStage);
-        else jump();
+        if (state.mode !== "playing" && ui.modal.classList.contains("hidden")) {
+          ui.btnStart.click();
+        } else {
+          jump();
+        }
       } else if (e.code === "ArrowDown" || e.code === "KeyS") {
         e.preventDefault();
         setDuck(true);
@@ -715,14 +719,25 @@
     });
 
     canvas.addEventListener("pointerdown", () => jump());
-    ui.btnStart.addEventListener("click", () => startRun(cfg.startStage));
+
+    ui.btnStart.addEventListener("click", () => {
+      requestFullscreenLandscape();
+      if (state.mode === "stage_clear") startStage(state.stageIndex + 1, false);
+      else if (state.mode === "game_over") startStage(state.stageIndex, false);
+      else startStage(cfg.startStage, true);
+    });
+
+    ui.btnRotate.addEventListener("click", () => {
+      manualQuarterTurn = manualQuarterTurn === 90 ? -90 : 90;
+      applyLandscapeRotation();
+      requestFullscreenLandscape();
+    });
+
     ui.btnOpenSettings.addEventListener("click", openSettings);
     ui.btnMenuSettings.addEventListener("click", openSettings);
     ui.btnCloseSettings.addEventListener("click", closeSettings);
-
-    ui.cfgSpeed.addEventListener("input", () => {
-      ui.cfgSpeedLabel.textContent = Number(ui.cfgSpeed.value).toFixed(1);
-    });
+    ui.cfgLength.addEventListener("input", () => { ui.cfgLengthLabel.textContent = ui.cfgLength.value; });
+    ui.cfgSpeed.addEventListener("input", () => { ui.cfgSpeedLabel.textContent = Number(ui.cfgSpeed.value).toFixed(1); });
 
     ui.btnResetRecord.addEventListener("click", () => {
       record = 0;
@@ -732,25 +747,16 @@
 
     ui.btnApplyRestart.addEventListener("click", () => {
       cfg.startStage = Number(ui.cfgStage.value) || 0;
+      cfg.stageLength = Number(ui.cfgLength.value) || 1800;
       cfg.baseSpeed = Number(ui.cfgSpeed.value) || 6.2;
       cfg.sound = ui.cfgSound.checked;
       closeSettings();
-      startRun(cfg.startStage);
+      startStage(cfg.startStage, true);
     });
 
-    ui.btnLockLandscape.addEventListener("click", async () => {
-      try {
-        if (document.documentElement.requestFullscreen) {
-          await document.documentElement.requestFullscreen();
-        }
-        if (screen.orientation && screen.orientation.lock) {
-          await screen.orientation.lock("landscape");
-        }
-      } catch (_) {}
-    });
-
-    resizeCanvas();
-    setStage(0, false);
+    // Inicialização
+    applyLandscapeRotation();
+    loadStage(0, true);
     (function loop() {
       update();
       draw();
